@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <div class="aspect-video overflow-hidden rounded-xl bg-slate-950">
+    <div class="aspect-video overflow-hidden rounded-lg bg-black">
       <iframe v-if="source.type === 'embed'" :key="source.url" :src="source.url"
         :title="title" class="h-full w-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>

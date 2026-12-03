@@ -1,57 +1,33 @@
 <template>
-  <div class="grid gap-6 text-slate-800 2xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0">
+  <div class="grid gap-8 text-slate-800 2xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0">
     <!-- ================= Main column ================= -->
-    <div class="space-y-6">
-      <!-- Welcome banner with illustration -->
-      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-6 text-white shadow-[0_20px_45px_-20px_rgba(5,104,160,0.8)] sm:p-8 animate-fade-up">
-        <span class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl"></span>
-        <span class="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-indigo-400/20 blur-3xl"></span>
-        <div class="relative flex items-center gap-6">
-          <div class="min-w-0 flex-1">
-            <p class="text-sm text-sky-100">{{ greeting }}</p>
-            <h1 class="mt-1 text-2xl font-bold sm:text-3xl">{{ km ? 'សូមស្វាគមន៍មកវិញ' : 'Welcome back' }}, <span class="text-sky-200">{{ firstName }}</span>! 👋</h1>
-            <p class="mt-2 max-w-lg text-sm leading-6 text-sky-100">
-              <template v-if="km">អ្នកបានបញ្ចប់ <b class="text-white">{{ overallProgress }}%</b> នៃមេរៀនរបស់អ្នក។ {{ progressWord }}</template>
-              <template v-else>You have completed <b class="text-white">{{ overallProgress }}%</b> of your lessons. {{ progressWord }}</template>
-            </p>
-            <div class="mt-5 flex flex-wrap gap-2">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur transition-colors hover:bg-white/25">
-                <FlameIcon class="h-4 w-4" :class="streak ? 'text-amber-300' : 'text-sky-200'" /> {{ streak }} {{ km ? 'ថ្ងៃជាប់គ្នា' : 'day streak' }}
-              </span>
-              <router-link v-if="summary.overdueCount" to="/student/assignments" class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/30 px-3 py-1.5 text-xs font-semibold backdrop-blur transition-colors hover:bg-rose-500/50">
-                <AlarmClockIcon class="h-4 w-4" /> {{ summary.overdueCount }} {{ km ? 'ហួសកំណត់' : 'overdue' }}
-              </router-link>
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur">
-                <BookCheckIcon class="h-4 w-4" /> {{ student.completedLessons }}/{{ student.totalLessons }} {{ km ? 'មេរៀន' : 'lessons' }}
-              </span>
-            </div>
-          </div>
-          <!-- Illustration: student with laptop -->
-          <svg class="hidden h-40 w-48 shrink-0 md:block" viewBox="0 0 200 170" aria-hidden="true">
-            <ellipse cx="100" cy="158" rx="80" ry="9" fill="rgba(0,0,0,0.18)" />
-            <rect x="30" y="96" width="140" height="10" rx="5" fill="#bae6fd" />
-            <rect x="52" y="44" width="96" height="56" rx="8" fill="#e0f2fe" />
-            <rect x="58" y="50" width="84" height="44" rx="4" fill="#0c4a6e" />
-            <rect x="66" y="58" width="40" height="5" rx="2.5" fill="#38bdf8" class="illu-line" />
-            <rect x="66" y="68" width="60" height="5" rx="2.5" fill="#7dd3fc" class="illu-line" style="animation-delay:.3s" />
-            <rect x="66" y="78" width="30" height="5" rx="2.5" fill="#fbbf24" class="illu-line" style="animation-delay:.6s" />
-            <circle cx="100" cy="122" r="16" fill="#fde68a" />
-            <path d="M84 158c0-14 7-22 16-22s16 8 16 22z" fill="#f97316" />
-            <path d="M82 112l18-9 18 9-18 9z" fill="#1e293b" /><rect x="116" y="112" width="2" height="12" fill="#1e293b" />
-            <g class="illu-float"><circle cx="168" cy="36" r="14" fill="#fbbf24" /><path d="M162 36l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" /></g>
-            <g class="illu-float" style="animation-delay:1s"><rect x="18" y="40" width="26" height="32" rx="4" fill="#a5b4fc" /><rect x="23" y="47" width="16" height="3" rx="1.5" fill="#fff" /><rect x="23" y="54" width="12" height="3" rx="1.5" fill="#fff" /></g>
-          </svg>
-          <div class="hidden shrink-0 items-center gap-3 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm lg:flex">
-            <ProgressRing :value="overallProgress" :size="84" color="#ffffff" track="rgba(255,255,255,0.2)" label="Overall progress">
-              <span class="text-lg font-black">{{ overallProgress }}%</span>
-            </ProgressRing>
-          </div>
+    <div class="space-y-10">
+      <!-- Welcome header -->
+      <section class="flex flex-wrap items-center gap-5 animate-fade-up">
+        <span class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-2xl font-bold text-white">
+          <img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" class="h-full w-full object-cover">
+          <span v-else>{{ firstName.charAt(0).toUpperCase() }}</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm text-slate-500">{{ greeting }}</p>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl" :class="km ? '' : 'font-serif'">{{ km ? 'សូមស្វាគមន៍មកវិញ' : 'Welcome back' }}, {{ firstName }}</h1>
+          <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><FlameIcon class="h-4 w-4" :class="streak ? 'text-amber-500' : 'text-slate-400'" /> {{ streak }} {{ km ? 'ថ្ងៃជាប់គ្នា' : 'day streak' }}</span>
+            <span class="inline-flex items-center gap-1.5"><BookCheckIcon class="h-4 w-4 text-slate-400" /> {{ student.completedLessons }}/{{ student.totalLessons }} {{ km ? 'មេរៀន' : 'lessons' }} · {{ overallProgress }}%</span>
+            <router-link v-if="summary.overdueCount" to="/student/assignments" class="inline-flex items-center gap-1.5 font-semibold text-rose-600 hover:underline">
+              <AlarmClockIcon class="h-4 w-4" /> {{ summary.overdueCount }} {{ km ? 'ហួសកំណត់' : 'overdue' }}
+            </router-link>
+          </p>
         </div>
+        <router-link to="/student/progress" class="hidden items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition-colors hover:border-slate-400 sm:flex">
+          <ProgressRing :value="overallProgress" :size="48" :stroke="5" color="#0568a0" label="Overall progress"><span class="text-xs font-black">{{ overallProgress }}%</span></ProgressRing>
+          <span class="text-sm leading-tight"><b class="block text-slate-900">{{ progressWord }}</b><span class="text-slate-500">{{ km ? 'មើលវឌ្ឍនភាព' : 'View progress' }} →</span></span>
+        </router-link>
       </section>
 
       <!-- Loading / error -->
-      <div v-if="student.isLoading && !student.courses.length" class="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <div v-for="i in 4" :key="i" class="card space-y-3 p-5"><div class="skeleton h-3 w-24"></div><div class="skeleton h-8 w-16"></div><div class="skeleton h-3 w-32"></div></div>
+      <div v-if="student.isLoading && !student.courses.length" class="grid gap-4 md:grid-cols-3">
+        <div v-for="i in 3" :key="i" class="flex gap-3 rounded-lg border border-slate-200 bg-white p-3"><div class="skeleton h-16 w-24"></div><div class="flex-1 space-y-2"><div class="skeleton h-3 w-20"></div><div class="skeleton h-4 w-full"></div></div></div>
       </div>
       <div v-else-if="student.error" class="card flex flex-wrap items-center justify-between gap-3 border-rose-200 p-5" role="alert">
         <p class="text-rose-700">{{ student.error }}</p>
@@ -59,50 +35,53 @@
       </div>
 
       <template v-else>
-        <!-- Stats -->
-        <div class="stagger grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <StatCard :title="langStore.t('myCourses')" :value="student.courses.length" :subtitle="km ? 'វគ្គបានចុះឈ្មោះ' : 'Enrolled courses'" :icon="BookOpenIcon" color="blue" />
-          <StatCard :title="langStore.t('coursesCompleted')" :value="student.completedCourses.length" :subtitle="km ? 'បញ្ចប់មេរៀនទាំងអស់' : 'All lessons done'" :icon="TrophyIcon" color="emerald" />
-          <StatCard :title="km ? 'ម៉ោងសិក្សា' : 'Hours learned'" :value="student.completedHours" suffix="h" :subtitle="km ? 'ពីមេរៀនដែលបានបញ្ចប់' : 'From completed lessons'" :icon="ClockIcon" color="violet" />
-          <StatCard :title="km ? 'មធ្យមភាគតេស្ត' : 'Quiz average'" :value="quizAverage ?? '—'" :suffix="quizAverage != null ? '%' : ''" :subtitle="quizSubtitle" :icon="TargetIcon" color="amber" />
-        </div>
-
-        <!-- Continue learning -->
-        <section v-if="nextCourse" class="card card-hover group relative overflow-hidden" tabindex="0" role="link"
-          @click="student.openCourse(nextCourse.id, router)" @keyup.enter="student.openCourse(nextCourse.id, router)">
-          <div class="flex h-full flex-col sm:flex-row">
-            <div class="relative h-44 shrink-0 overflow-hidden sm:h-auto sm:min-h-48 sm:w-64">
-              <img :src="nextCourse.thumbnail_url" :alt="nextCourse.title" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
-              <span class="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-brand-600 shadow-xl transition-all duration-300 group-hover:scale-110 group-hover:bg-white">
-                <PlayIcon class="ml-0.5 h-6 w-6 fill-current" />
+        <!-- Let's start learning -->
+        <section v-if="inProgress.length">
+          <div class="mb-4 flex items-end justify-between gap-4">
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900" :class="km ? '' : 'font-serif'">{{ km ? 'តោះបន្តការសិក្សា' : "Let's start learning" }}</h2>
+            <router-link to="/student/courses" class="shrink-0 text-sm font-bold text-brand-600 hover:text-brand-800">{{ km ? 'ការសិក្សារបស់ខ្ញុំ' : 'My learning' }}</router-link>
+          </div>
+          <div class="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <button v-for="course in inProgress" :key="course.id" type="button" @click="student.openCourse(course.id, router)"
+              class="group flex overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-[0_2px_4px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-[0_6px_16px_rgba(15,23,42,0.12)]">
+              <span class="relative w-28 shrink-0 overflow-hidden bg-slate-900 sm:w-32">
+                <img :src="course.thumbnail_url || '/images/photo-1517694712202-14dd9538aa97.jpg'" alt="" class="h-full w-full object-cover transition group-hover:brightness-75" />
+                <span class="absolute inset-0 m-auto flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/80 text-white"><PlayIcon class="ml-0.5 h-4 w-4 fill-current" /></span>
               </span>
-            </div>
-            <div class="flex min-w-0 flex-1 flex-col justify-center p-6">
-              <p class="text-xs font-bold uppercase tracking-widest text-brand-600">{{ langStore.t('continueLearning') }}</p>
-              <h2 class="mt-2 line-clamp-2 text-xl font-bold transition-colors group-hover:text-brand-600">{{ nextCourse.title }}</h2>
-              <p class="mt-1 text-sm text-slate-500">{{ nextCourse.completed_count }} {{ km ? 'ក្នុងចំណោម' : 'of' }} {{ nextCourse.total_lessons }} {{ km ? 'មេរៀនបានបញ្ចប់' : 'lessons completed' }}</p>
-              <ProgressBar :value="nextCourse.progress" showValue class="my-4" />
-              <span class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600">
-                {{ km ? 'បន្តមេរៀនបន្ទាប់' : 'Resume next lesson' }} <ArrowRightIcon class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+              <span class="flex min-w-0 flex-1 flex-col p-3">
+                <span class="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500">{{ course.course_code || (km ? 'វគ្គសិក្សា' : 'Course') }}</span>
+                <span class="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900 group-hover:text-brand-700">{{ course.title }}</span>
+                <span class="mt-auto pt-2">
+                  <span class="block h-1 w-full overflow-hidden bg-slate-200"><span class="block h-full bg-brand-600" :style="{ width: `${course.progress}%` }"></span></span>
+                  <span class="mt-1 block text-xs text-slate-500">{{ course.completed_count }}/{{ course.total_lessons }} {{ km ? 'មេរៀន' : 'lessons' }} · {{ Math.round(course.progress) }}%</span>
+                </span>
               </span>
-            </div>
+            </button>
           </div>
         </section>
 
-        <!-- Colourful quick tiles -->
-        <div class="stagger grid gap-4 sm:grid-cols-3">
+        <!-- Stats strip -->
+        <section class="grid grid-cols-2 divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white lg:grid-cols-4 lg:divide-x">
+          <div v-for="stat in stats" :key="stat.label" class="flex items-center gap-4 p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" :class="stat.tint"><component :is="stat.icon" class="h-5 w-5" /></span>
+            <span class="min-w-0">
+              <span class="block text-2xl font-bold tabular-nums text-slate-900">{{ stat.value }}</span>
+              <span class="block truncate text-xs text-slate-500">{{ stat.label }}</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- To-do shortcuts -->
+        <section class="stagger grid gap-4 sm:grid-cols-3">
           <router-link v-for="tile in tiles" :key="tile.to" :to="tile.to"
-            class="group relative overflow-hidden rounded-2xl p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
-            :class="tile.bg">
-            <span class="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-150"></span>
-            <span class="pointer-events-none absolute -right-2 top-3 h-12 w-12 rounded-full bg-white/10 transition-transform duration-500 group-hover:-translate-x-3"></span>
-            <component :is="tile.icon" class="relative h-8 w-8 opacity-90 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
-            <p class="relative mt-4 text-3xl font-black tabular-nums">{{ tile.value }}</p>
-            <p class="relative text-sm font-semibold">{{ tile.title }}</p>
-            <p class="relative mt-3 inline-flex items-center gap-1 text-xs font-semibold text-white/85">{{ tile.cta }} <ArrowRightIcon class="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></p>
+            class="group flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-slate-900">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg" :class="tile.tint"><component :is="tile.icon" class="h-6 w-6" /></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-bold text-slate-900">{{ tile.value }} {{ tile.title }}</span>
+              <span class="block text-xs text-slate-500 group-hover:text-brand-600">{{ tile.cta }} →</span>
+            </span>
           </router-link>
-        </div>
+        </section>
 
         <!-- Activity + homework donut -->
         <div class="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
@@ -127,8 +106,8 @@
 
         <!-- Courses -->
         <section>
-          <div class="mb-3 flex items-center justify-between gap-4">
-            <h2 class="text-xl font-bold">{{ langStore.t('myCourses') }}</h2>
+          <div class="mb-4 flex items-end justify-between gap-4">
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900" :class="km ? '' : 'font-serif'">{{ langStore.t('myCourses') }}</h2>
             <router-link to="/student/courses" class="group inline-flex items-center gap-1 text-sm font-semibold text-brand-600">{{ km ? 'មើលទាំងអស់' : 'View all' }} <ArrowRightIcon class="h-4 w-4 transition-transform group-hover:translate-x-1" /></router-link>
           </div>
           <CourseGrid v-if="student.courses.length" :courses="student.courses" showProgress @select="id => student.openCourse(id, router)" />
@@ -205,12 +184,10 @@ import { useSummaryStore } from '@/stores/summary'
 import { getHomeworkList } from '@/services/homework'
 import { getQuizzes } from '@/services/quizzes'
 import { BookOpenIcon, TrophyIcon, ClockIcon, TargetIcon, ArrowRightIcon, PlayIcon, FlameIcon, AlarmClockIcon, CalendarClockIcon, AwardIcon, BookCheckIcon, ClipboardListIcon, BrainCircuitIcon, MedalIcon } from 'lucide-vue-next'
-import StatCard from '@/components/dashboard/StatCard.vue'
 import WeekActivity from '@/components/dashboard/WeekActivity.vue'
 import MiniCalendar from '@/components/dashboard/MiniCalendar.vue'
 import DonutChart from '@/components/dashboard/DonutChart.vue'
 import CourseGrid from '@/components/course/CourseGrid.vue'
-import ProgressBar from '@/components/common/ProgressBar.vue'
 import ProgressRing from '@/components/common/ProgressRing.vue'
 import AppButton from '@/components/common/AppButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -234,7 +211,6 @@ const progressWord = computed(() => {
   if (km.value) return p >= 75 ? 'ល្អណាស់! 🎉' : p >= 40 ? 'វឌ្ឍនភាពល្អ!' : 'តោះបន្តទៀត!'
   return p >= 75 ? 'Excellent work! 🎉' : p >= 40 ? 'Progress is very good!' : 'Let’s keep going!'
 })
-const nextCourse = computed(() => student.courses.find(course => course.progress < 100 && course.next_lesson_id))
 const streak = computed(() => summary.data?.streak_days || 0)
 const weekTotal = computed(() => (summary.data?.week_activity || []).reduce((sum, d) => sum + d.count, 0))
 const quizAverage = computed(() => summary.data?.quizzes?.average_percent ?? null)
@@ -251,13 +227,20 @@ const hwItems = computed(() => [
   { label: km.value ? 'បានដាក់ពិន្ទុ' : 'Graded', value: hw.value?.graded || 0, color: '#059669' },
 ])
 const tiles = computed(() => [
-  { to: '/student/assignments', icon: ClipboardListIcon, bg: 'bg-gradient-to-br from-orange-400 to-rose-500 shadow-orange-500/30',
-    value: (hw.value?.todo || 0) + (hw.value?.overdue || 0), title: km.value ? 'កិច្ចការត្រូវធ្វើ' : 'Homework to do', cta: km.value ? 'បើកកិច្ចការ' : 'Open assignments' },
-  { to: '/student/quizzes', icon: BrainCircuitIcon, bg: 'bg-gradient-to-br from-sky-500 to-brand-700 shadow-sky-500/30',
-    value: Math.max(0, (summary.data?.quizzes?.total || 0) - (summary.data?.quizzes?.completed || 0)), title: km.value ? 'តេស្តមិនទាន់ធ្វើ' : 'Quizzes to take', cta: km.value ? 'ធ្វើតេស្ត' : 'Start a quiz' },
-  { to: '/student/certificates', icon: MedalIcon, bg: 'bg-gradient-to-br from-violet-500 to-indigo-600 shadow-violet-500/30',
-    value: student.completedCourses.length, title: km.value ? 'វិញ្ញាបនបត្រ' : 'Certificates earned', cta: km.value ? 'មើលវិញ្ញាបនបត្រ' : 'View records' },
+  { to: '/student/assignments', icon: ClipboardListIcon, tint: 'bg-orange-50 text-orange-600',
+    value: (hw.value?.todo || 0) + (hw.value?.overdue || 0), title: km.value ? 'កិច្ចការត្រូវធ្វើ' : 'homework to do', cta: km.value ? 'បើកកិច្ចការ' : 'Open assignments' },
+  { to: '/student/quizzes', icon: BrainCircuitIcon, tint: 'bg-brand-50 text-brand-600',
+    value: Math.max(0, (summary.data?.quizzes?.total || 0) - (summary.data?.quizzes?.completed || 0)), title: km.value ? 'តេស្តមិនទាន់ធ្វើ' : 'quizzes to take', cta: km.value ? 'ធ្វើតេស្ត' : 'Start a quiz' },
+  { to: '/student/certificates', icon: MedalIcon, tint: 'bg-violet-50 text-violet-600',
+    value: student.completedCourses.length, title: km.value ? 'វិញ្ញាបនបត្រ' : 'certificates earned', cta: km.value ? 'មើលវិញ្ញាបនបត្រ' : 'View records' },
 ])
+const stats = computed(() => [
+  { label: langStore.t('myCourses'), value: student.courses.length, icon: BookOpenIcon, tint: 'bg-brand-50 text-brand-600' },
+  { label: langStore.t('coursesCompleted'), value: student.completedCourses.length, icon: TrophyIcon, tint: 'bg-emerald-50 text-emerald-600' },
+  { label: km.value ? 'ម៉ោងសិក្សា' : 'Hours learned', value: `${student.completedHours}h`, icon: ClockIcon, tint: 'bg-violet-50 text-violet-600' },
+  { label: quizSubtitle.value || (km.value ? 'មធ្យមភាគតេស្ត' : 'Quiz average'), value: quizAverage.value != null ? `${quizAverage.value}%` : '—', icon: TargetIcon, tint: 'bg-amber-50 text-amber-600' },
+])
+const inProgress = computed(() => student.courses.filter(c => c.progress < 100 && c.next_lesson_id).slice(0, 3))
 
 // Calendar: every homework + quiz with a due date (not only the next few).
 const events = ref([]), eventsLoading = ref(true), selectedDay = ref(null)
@@ -290,10 +273,3 @@ const relativeDay = iso => {
 
 onMounted(() => { student.load(); summary.load({ force: true }); loadEvents() })
 </script>
-
-<style scoped>
-.illu-float { animation: float 3.2s ease-in-out infinite; }
-.illu-line { animation: grow 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left; }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes grow { from { transform: scaleX(0.4); } to { transform: scaleX(1); } }
-</style>

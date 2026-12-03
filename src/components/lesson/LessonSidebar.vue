@@ -1,50 +1,43 @@
 <template>
-  <div class="card flex h-full flex-col overflow-hidden">
-    <!-- Course progress -->
-    <div class="border-b border-slate-200 bg-gradient-to-br from-brand-50 to-white p-5">
-      <div class="flex items-center gap-4">
-        <ProgressRing :value="progressPercentage" :size="56" :stroke="6" :color="progressPercentage >= 100 ? '#059669' : '#0568a0'">
-          <span class="text-xs font-black">{{ progressPercentage }}%</span>
-        </ProgressRing>
-        <div class="min-w-0">
-          <h3 class="flex items-center gap-2 text-sm font-bold text-slate-900"><LayersIcon class="h-4 w-4 text-brand-600" /> Course content</h3>
-          <p class="mt-0.5 text-xs text-slate-500">{{ completedCount }} of {{ totalCount }} lessons completed</p>
-        </div>
-      </div>
+  <div class="flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5">
+      <h3 class="flex items-center gap-2 text-base font-bold text-slate-900"><LayersIcon class="h-4 w-4 text-slate-500" /> Course content</h3>
+      <span class="text-xs text-slate-500 tabular-nums">{{ completedCount }}/{{ totalCount }} · {{ progressPercentage }}%</span>
     </div>
 
-    <!-- Chapters -->
-    <div ref="listRef" class="max-h-[60vh] flex-1 overflow-y-auto p-2 xl:max-h-none">
-      <section v-for="(chapter, c) in chapters" :key="chapter.title" class="mb-1">
+    <!-- Sections -->
+    <div ref="listRef" class="max-h-[60vh] flex-1 overflow-y-auto xl:max-h-none">
+      <section v-for="(chapter, c) in chapters" :key="chapter.title" class="border-b border-slate-200 last:border-b-0">
         <button @click="open[c] = !open[c]" :aria-expanded="open[c]"
-          class="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50">
-          <ChevronRightIcon class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="{ 'rotate-90 text-brand-600': open[c] }" />
-          <span class="min-w-0 flex-1 truncate text-xs font-bold uppercase tracking-wide text-slate-600">{{ chapter.title }}</span>
-          <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold" :class="chapter.done === chapter.lessons.length ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">{{ chapter.done }}/{{ chapter.lessons.length }}</span>
+          class="flex w-full items-start gap-3 bg-slate-100 px-4 py-3.5 text-left transition-colors hover:bg-slate-200/70">
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-bold leading-snug text-slate-900">Section {{ c + 1 }}: {{ chapter.title }}</span>
+            <span class="mt-0.5 block text-xs text-slate-500">{{ chapter.done }} / {{ chapter.lessons.length }}<template v-if="chapter.minutes"> | {{ chapter.minutes }}min</template></span>
+          </span>
+          <ChevronDownIcon class="mt-0.5 h-4 w-4 shrink-0 text-slate-600 transition-transform duration-200" :class="{ 'rotate-180': open[c] }" />
         </button>
-        <div v-show="open[c]" class="space-y-0.5 pb-1">
-          <button
-            v-for="lesson in chapter.lessons" :key="lesson.id"
-            :data-lesson="lesson.id"
-            @click="$emit('select', lesson.id)"
-            :aria-current="isCurrent(lesson) ? 'step' : undefined"
-            class="group relative flex w-full items-start gap-3 rounded-xl py-2.5 pl-4 pr-3 text-left transition-all"
-            :class="isCurrent(lesson) ? 'bg-brand-50 text-brand-700 shadow-[inset_3px_0_0_var(--color-brand-600)]' : 'text-slate-600 hover:translate-x-0.5 hover:bg-slate-50'"
-          >
-            <span class="mt-0.5 shrink-0">
-              <CheckCircle2Icon v-if="isDone(lesson)" class="h-4 w-4 text-emerald-600" />
-              <span v-else-if="isCurrent(lesson)" class="relative flex h-4 w-4 items-center justify-center">
-                <span class="absolute h-4 w-4 animate-ping rounded-full bg-brand-600/30"></span>
-                <span class="h-2.5 w-2.5 rounded-full bg-brand-600"></span>
+
+        <ul v-show="open[c]">
+          <li v-for="(lesson, i) in chapter.lessons" :key="lesson.id">
+            <button :data-lesson="lesson.id" @click="$emit('select', lesson.id)" :aria-current="isCurrent(lesson) ? 'step' : undefined"
+              class="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors"
+              :class="isCurrent(lesson) ? 'bg-brand-50' : 'hover:bg-slate-50'">
+              <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border"
+                :class="isDone(lesson) ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-400 bg-white'" aria-hidden="true">
+                <CheckIcon v-if="isDone(lesson)" class="h-3 w-3" stroke-width="3" />
               </span>
-              <component v-else :is="typeIcon(lesson.content_type)" class="h-4 w-4 text-slate-400 group-hover:text-brand-600" />
-            </span>
-            <span class="min-w-0 flex-1">
-              <span class="mb-0.5 block text-sm leading-5" :class="isCurrent(lesson) ? 'font-bold' : 'font-medium group-hover:text-slate-900'">{{ lesson.title }}</span>
-              <span class="flex items-center gap-1 text-xs text-slate-400"><ClockIcon class="h-3 w-3" /> {{ lesson.duration || '—' }} · <span class="capitalize">{{ lesson.content_type }}</span></span>
-            </span>
-          </button>
-        </div>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm leading-snug" :class="isCurrent(lesson) ? 'font-bold text-slate-900' : 'text-slate-700'">{{ i + 1 }}. {{ lesson.title }}</span>
+                <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                  <component :is="typeIcon(lesson.content_type)" class="h-3.5 w-3.5" />
+                  {{ lesson.duration || (lesson.duration_minutes ? `${lesson.duration_minutes}min` : '') || lesson.content_type }}
+                  <span class="sr-only">{{ isDone(lesson) ? '(completed)' : '' }}</span>
+                </span>
+              </span>
+            </button>
+          </li>
+        </ul>
       </section>
     </div>
   </div>
@@ -52,8 +45,7 @@
 
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { CheckCircle2Icon, ClockIcon, LayersIcon, ChevronRightIcon, VideoIcon, FileTextIcon, HelpCircleIcon, ClipboardCheckIcon, PaperclipIcon } from 'lucide-vue-next'
-import ProgressRing from '@/components/common/ProgressRing.vue'
+import { CheckIcon, LayersIcon, ChevronDownIcon, VideoIcon, FileTextIcon, HelpCircleIcon, ClipboardCheckIcon, PaperclipIcon } from 'lucide-vue-next'
 
 const props = defineProps({
   lessons: { type: Array, required: true },
@@ -71,8 +63,9 @@ const chapters = computed(() => {
   for (const lesson of props.lessons) {
     const title = lesson.module_title || lesson.moduleTitle || 'Lessons'
     let group = groups.find(g => g.title === title)
-    if (!group) groups.push(group = { title, lessons: [], done: 0 })
+    if (!group) groups.push(group = { title, lessons: [], done: 0, minutes: 0 })
     group.lessons.push(lesson)
+    group.minutes += Number(lesson.duration_minutes) || 0
     if (isDone(lesson)) group.done++
   }
   return groups

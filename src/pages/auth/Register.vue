@@ -1,12 +1,14 @@
 <template>
-  <div class="register-form w-full text-slate-800">
-    <div class="mb-7">
-      <p class="mb-2 text-xs font-semibold tracking-widest uppercase text-[#0568a0]">Welcome to SPI LMS</p>
-      <h2 class="text-3xl font-semibold text-slate-900 tracking-tight">Create an account</h2>
-      <p class="mt-3 text-sm leading-6 text-slate-500">Start your learning journey with St. Paul Institute.</p>
+  <div class="w-full space-y-6 text-slate-800">
+    <div class="space-y-2">
+      <div class="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold text-[#0568a0]">
+        <span>ST. PAUL INSTITUTE LMS</span>
+      </div>
+      <h2 class="font-sans text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Create an account</h2>
+      <p class="font-sans text-xs text-slate-500 sm:text-sm">Start your learning journey with St. Paul Institute.</p>
     </div>
 
-    <form @submit.prevent="handleSubmit" class="space-y-5">
+    <form @submit.prevent="handleSubmit" class="space-y-4">
       <AppInput
         id="name"
         label="Full name / ឈ្មោះពេញ"
@@ -40,7 +42,7 @@
           minlength="8"
           required
         />
-        <p id="password-hint" class="mt-2 text-xs text-slate-500">Use at least 8 characters.</p>
+        <p id="password-hint" class="mt-1.5 text-xs text-slate-500">Use at least 8 characters.</p>
       </div>
       <AppInput
         id="password_confirmation"
@@ -53,7 +55,7 @@
         required
       />
 
-      <div aria-live="polite">
+      <div aria-live="polite" class="space-y-3">
         <AppAlert v-if="authStore.error" type="error" :title="authStore.error" />
         <AppAlert v-if="successMsg" type="success" :title="successMsg" />
       </div>
@@ -64,16 +66,16 @@
         size="lg"
         :loading="authStore.isLoading"
         :disabled="!!successMsg"
-        class="register-submit"
+        class="uppercase tracking-wider"
       >
         {{ authStore.isLoading ? 'Creating account…' : 'Create account / បង្កើតគណនី' }}
       </AppButton>
     </form>
 
-    <p class="mt-7 pt-6 border-t border-slate-100 text-center text-sm text-slate-500">
+    <div class="border-t border-slate-100 pt-4 text-center font-sans text-xs text-slate-500">
       Already have an account?
-      <router-link to="/login" class="inline-block ml-1 font-semibold text-[#0568a0] hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0568a0]">Sign in</router-link>
-    </p>
+      <router-link to="/login" class="ml-1 rounded font-bold text-[#0568a0] transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0568a0]">Sign in</router-link>
+    </div>
   </div>
 </template>
 
@@ -164,19 +166,3 @@ const handleSubmit = async () => {
 }
 </script>
 
-<style scoped>
-.register-form :deep(label) {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: normal;
-  margin-bottom: 0.5rem;
-}
-
-.register-form :deep(input) {
-  min-height: 48px;
-  background: white;
-  border-radius: 10px;
-}
-
-</style>

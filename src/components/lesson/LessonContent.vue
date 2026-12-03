@@ -1,7 +1,10 @@
 <template>
-  <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 text-slate-800">
-    <div class="flex gap-5 overflow-x-auto border-b border-slate-200 mb-5">
-      <button v-for="tab in ['Overview', 'Resources', 'Notes']" :key="tab" @click="activeTab = tab" class="shrink-0 pb-3 text-sm font-semibold" :class="activeTab === tab ? 'text-[#0568a0] border-b-2 border-[#0568a0]' : 'text-slate-500'">{{ tab }}</button>
+  <div class="text-slate-800">
+    <div class="mb-6 flex gap-6 overflow-x-auto border-b border-slate-200" role="tablist">
+      <button v-for="tab in ['Overview', 'Resources', 'Notes']" :key="tab" role="tab" :aria-selected="activeTab === tab" @click="activeTab = tab"
+        class="relative shrink-0 pb-3 text-base font-bold transition-colors" :class="activeTab === tab ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'">
+        {{ tab }}<span v-if="activeTab === tab" class="absolute inset-x-0 bottom-0 h-0.5 bg-current"></span>
+      </button>
     </div>
     <div v-if="activeTab === 'Overview'" class="text-sm leading-7">
       <p v-if="lesson.summary" class="mb-4 text-slate-500">{{ lesson.summary }}</p>
@@ -14,7 +17,7 @@
     </div>
     <div v-else>
       <label for="lesson-notes" class="text-sm font-medium">Your notes</label>
-      <textarea id="lesson-notes" v-model="personalNotes" rows="6" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-[#0568a0]" placeholder="Write your notes here…"></textarea>
+      <textarea id="lesson-notes" v-model="personalNotes" rows="6" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-[#0568a0]" placeholder="Write your notes here…"></textarea>
       <div class="mt-3 flex flex-wrap justify-between gap-3 text-xs text-slate-500">
         <span>{{ noteStatus }}</span>
         <button @click="exportNotes" class="text-[#0568a0] font-semibold">Export Markdown</button>

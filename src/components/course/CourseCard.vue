@@ -1,63 +1,58 @@
 <template>
   <article
-    class="card card-hover group flex h-full cursor-pointer flex-col overflow-hidden"
+    class="group flex h-full cursor-pointer flex-col rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-4"
     tabindex="0" role="link" :aria-label="title"
     @click="$emit('click')" @keyup.enter="$emit('click')"
   >
-    <!-- Cover -->
-    <div class="relative h-44 w-full overflow-hidden bg-slate-900">
-      <img :src="imageSrc" @error="hasImageError = true" loading="lazy" :alt="title"
-        class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
-      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/10 to-transparent transition-opacity duration-300 group-hover:opacity-90"></div>
+    <!-- Thumbnail (16:9) -->
+    <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
+      <img :src="imageSrc" @error="hasImageError = true" loading="lazy" alt=""
+        class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] group-hover:brightness-75" />
 
-      <div class="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-        <span v-if="course.course_code" class="rounded-lg bg-white/95 px-2 py-1 text-[11px] font-black tracking-wide text-brand-700 shadow-sm">{{ course.course_code }}</span>
-        <span v-if="category" class="truncate rounded-lg bg-slate-900/60 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur">{{ category }}</span>
-      </div>
-
-      <!-- Hover: play / open badge -->
-      <span class="absolute inset-0 m-auto flex h-12 w-12 scale-75 items-center justify-center rounded-full bg-white text-brand-600 opacity-0 shadow-xl transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
+      <span class="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-900 opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
         <PlayIcon class="ml-0.5 h-5 w-5 fill-current" />
       </span>
 
-      <span v-if="showProgress && progress >= 100" class="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-white shadow">
-        <CheckIcon class="h-3.5 w-3.5" /> {{ km ? 'បានបញ្ចប់' : 'Completed' }}
+      <span v-if="showProgress && progress >= 100" class="absolute left-2 top-2 inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">
+        <CheckIcon class="h-3 w-3" /> {{ km ? 'បានបញ្ចប់' : 'Completed' }}
       </span>
-      <span v-else-if="isFree" class="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{{ km ? 'ឥតគិតថ្លៃ' : 'Free' }}</span>
     </div>
 
     <!-- Body -->
-    <div class="flex flex-1 flex-col p-5">
-      <h3 class="line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-brand-600">{{ title }}</h3>
-      <p class="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-500">{{ course.description || (km ? 'គ្មានការពិពណ៌នា' : 'No description yet.') }}</p>
+    <div class="flex flex-1 flex-col pt-3">
+      <h3 class="line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 group-hover:text-brand-700">{{ title }}</h3>
+      <p v-if="instructor" class="mt-1 truncate text-xs text-slate-500">{{ instructor }}</p>
 
-      <div v-if="instructor" class="mt-4 flex items-center gap-2">
-        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-[11px] font-bold text-white">{{ instructor.charAt(0) }}</span>
-        <span class="truncate text-xs font-semibold text-slate-700">{{ instructor }}</span>
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+        <span v-if="course.course_code" class="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">{{ course.course_code }}</span>
+        <span v-if="category" class="truncate">{{ category }}</span>
       </div>
 
-      <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-        <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700"><BookOpenIcon class="h-4 w-4 text-brand-600" /> {{ lessonCount }} {{ km ? 'មេរៀន' : lessonCount === 1 ? 'lesson' : 'lessons' }}</span>
-        <span class="inline-flex items-center gap-1.5"><ClockIcon class="h-4 w-4 text-slate-400" /> {{ formatDuration(course.duration) }}</span>
-      </div>
+      <p class="mt-1.5 text-xs text-slate-500">
+        {{ lessonCount }} {{ km ? 'មេរៀន' : lessonCount === 1 ? 'lesson' : 'lessons' }}
+        <template v-if="course.duration"> · {{ formatDuration(course.duration) }}</template>
+        <template v-if="!showProgress && isFree"> · <b class="text-slate-900">{{ km ? 'ឥតគិតថ្លៃ' : 'Free' }}</b></template>
+      </p>
 
-      <div v-if="showProgress" class="mt-4">
-        <ProgressBar :value="progress" showLabel showValue label="Course progress" height="sm" :variant="progress >= 100 ? 'emerald' : 'cyan'" />
+      <!-- Progress -->
+      <div v-if="showProgress" class="mt-auto pt-3">
+        <div class="h-1 w-full overflow-hidden bg-slate-200" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress">
+          <div class="h-full transition-all duration-700" :class="progress >= 100 ? 'bg-emerald-600' : 'bg-brand-600'" :style="{ width: `${progress}%` }"></div>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between text-xs">
+          <span class="text-slate-500">{{ progress > 0 ? `${progress}% ${km ? 'បានបញ្ចប់' : 'complete'}` : (km ? 'មិនទាន់ចាប់ផ្តើម' : 'Not started') }}</span>
+          <span class="font-bold text-brand-600 opacity-0 transition-opacity group-hover:opacity-100">
+            {{ km ? (progress >= 100 ? 'មើលឡើងវិញ' : progress > 0 ? 'បន្ត' : 'ចាប់ផ្តើម') : (progress >= 100 ? 'Review' : progress > 0 ? 'Continue' : 'Start') }} →
+          </span>
+        </div>
       </div>
-
-      <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600">
-        {{ km ? (showProgress ? (progress >= 100 ? 'មើលឡើងវិញ' : progress > 0 ? 'បន្តការសិក្សា' : 'ចាប់ផ្តើម') : 'មើលវគ្គសិក្សា')
-              : (showProgress ? (progress >= 100 ? 'Review course' : progress > 0 ? 'Continue' : 'Start learning') : 'View course') }}
-        <ArrowRightIcon class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
-      </span>
     </div>
   </article>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { BookOpenIcon, ClockIcon, ArrowRightIcon, PlayIcon, CheckIcon } from 'lucide-vue-next'
-import ProgressBar from '@/components/common/ProgressBar.vue'
+import { PlayIcon, CheckIcon } from 'lucide-vue-next'
 import { formatDuration } from '@/utils/format'
 import { useLangStore } from '@/stores/lang'
 
@@ -81,7 +76,7 @@ const fallbackImages = {
 
 const title = computed(() => props.course.title || props.course.course_name || 'Course')
 const category = computed(() => typeof props.course.category === 'object' ? props.course.category?.category_name || props.course.category?.name || '' : props.course.category || '')
-const progress = computed(() => Number(props.course.progress || 0))
+const progress = computed(() => Math.round(Number(props.course.progress || 0)))
 const isFree = computed(() => props.course.price !== undefined && Number(props.course.price) === 0)
 const lessonCount = computed(() => props.course.total_lessons ?? props.course.lessonsCount ?? props.course.lessons?.length ?? 0)
 const instructor = computed(() => props.course.teacher || props.course.instructor || '')

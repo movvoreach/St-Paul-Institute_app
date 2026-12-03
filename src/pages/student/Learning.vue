@@ -1,95 +1,79 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div class="min-w-0 space-y-1">
-        <router-link :to="`/student/courses/${courseId}`" class="text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600">{{ activeCourseTitle }}<span v-if="courseStore.currentCourse?.course_code" class="ml-2 font-normal text-slate-400">{{ courseStore.currentCourse.course_code }}</span></router-link>
-        <p class="text-sm leading-6 text-slate-500">{{ activeLesson?.module_title || activeLesson?.moduleTitle || 'មេរៀន' }}</p>
+  <div class="text-slate-800">
+    <!-- Dark course bar -->
+    <section class="-mx-4 -mt-8 mb-6 bg-slate-900 px-4 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-3">
+        <router-link :to="`/student/courses/${courseId}`" class="flex min-w-0 flex-1 items-center gap-3 hover:text-slate-200" :title="activeCourseTitle">
+          <ArrowLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span class="truncate text-base font-bold">{{ activeCourseTitle }}</span>
+          <span v-if="courseStore.currentCourse?.course_code" class="hidden shrink-0 text-sm text-slate-400 sm:inline">{{ courseStore.currentCourse.course_code }}</span>
+        </router-link>
+        <div v-if="activeLesson" class="flex items-center gap-3">
+          <span class="flex items-center gap-2 text-sm">
+            <ProgressRing :value="learningStore.courseProgressPercentage" :size="34" :stroke="3" color="#ffffff" track="rgba(255,255,255,0.25)" label="Course progress">
+              <TrophyIcon class="h-3.5 w-3.5" />
+            </ProgressRing>
+            <span class="hidden sm:inline">{{ learningStore.courseProgressPercentage }}% · {{ currentIndex + 1 }}/{{ allLessons.length }}</span>
+          </span>
+          <button @click="ui.setFocus(!ui.focusMode)" :aria-pressed="ui.focusMode" title="Focus mode (F)"
+            class="inline-flex items-center gap-1.5 rounded border border-white/40 px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-white/10">
+            <component :is="ui.focusMode ? Minimize2 : Maximize2" class="h-4 w-4" /> <span class="hidden sm:inline">{{ ui.focusMode ? 'Exit focus' : 'Focus' }}</span>
+          </button>
+        </div>
       </div>
-      <div v-if="activeLesson" class="flex items-center gap-2">
-        <span class="rounded-full border border-brand-100 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700">Lesson {{ currentIndex + 1 }} of {{ allLessons.length }}</span>
-        <button @click="ui.setFocus(!ui.focusMode)" :aria-pressed="ui.focusMode" title="Focus mode (F)"
-          class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5 hover:shadow"
-          :class="ui.focusMode ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-600'">
-          <component :is="ui.focusMode ? Minimize2 : Maximize2" class="h-3.5 w-3.5" /> {{ ui.focusMode ? 'Exit focus' : 'Focus mode' }}
-        </button>
-      </div>
-    </div>
+    </section>
 
-    <!-- Course progress strip (above the player) -->
-    <div v-if="activeLesson" class="flex items-center gap-3">
-      <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-200/70" role="progressbar" :aria-valuenow="learningStore.courseProgressPercentage" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress">
-        <div class="h-full rounded-full bg-gradient-to-r from-brand-600 to-sky-400 transition-all duration-700" :style="{ width: `${learningStore.courseProgressPercentage}%` }"></div>
-      </div>
-      <span class="shrink-0 text-xs font-bold text-brand-700 tabular-nums">{{ learningStore.courseProgressPercentage }}% complete</span>
+    <div v-if="learningStore.isLoading" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div class="space-y-4"><div class="skeleton aspect-video w-full rounded-none"></div><div class="skeleton h-6 w-2/3"></div><div class="skeleton h-4 w-1/2"></div></div>
+      <div class="skeleton hidden h-96 xl:block"></div>
     </div>
+    <div v-if="learningStore.error" role="alert" class="rounded-lg border border-rose-200 bg-white p-4 text-rose-700">{{ learningStore.error }} <button v-if="!activeLesson" @click="learningStore.loadCourse(courseId, route.params.lessonId)" class="ml-2 underline">Try again</button></div>
 
-    <div v-if="learningStore.isLoading" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <div class="space-y-4"><div class="skeleton aspect-video w-full rounded-2xl"></div><div class="skeleton h-5 w-2/3"></div><div class="skeleton h-4 w-1/2"></div></div>
-      <div class="skeleton hidden h-96 rounded-2xl xl:block"></div>
-    </div>
-    <div v-if="learningStore.error" role="alert" class="rounded-xl border border-rose-200 bg-white p-4 text-rose-700">{{ learningStore.error }} <button v-if="!activeLesson" @click="learningStore.loadCourse(courseId, route.params.lessonId)" class="underline ml-2">Try again</button></div>
-    <!-- Lesson player and curriculum -->
-    <div v-if="activeLesson && !learningStore.isLoading" class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-      
-      <!-- Main Content Area: Video Player & Briefing (lg:col-span-8) -->
-      <article class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.04)]">
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
-          <h1 class="flex items-center gap-3 text-lg font-semibold leading-7 text-slate-900"><BookOpen class="h-5 w-5 shrink-0 text-blue-600" aria-hidden="true" /> {{ activeLesson.title }}</h1>
-          <router-link :to="`/student/courses/${courseId}`" class="inline-flex items-center gap-2 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600"><ArrowLeft class="h-4 w-4" aria-hidden="true" /> ត្រឡប់ក្រោយ</router-link>
-        </header>
-        <div class="space-y-5 p-5 sm:p-6">
-          <p class="hidden text-[11px] text-slate-400 sm:block">Shortcuts: <kbd class="kbd">N</kbd> next · <kbd class="kbd">P</kbd> previous · <kbd class="kbd">M</kbd> mark complete · <kbd class="kbd">F</kbd> focus mode</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold capitalize text-blue-700"><Tag class="h-4 w-4" aria-hidden="true" /> {{ activeLesson.content_type || 'Lesson' }}</span>
-            <span v-if="activeLesson.duration_minutes" class="text-sm text-slate-500">{{ activeLesson.duration_minutes }} នាទី</span>
-            <span v-if="isCurrentCompleted" class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">✓ Completed</span>
+    <div v-if="activeLesson && !learningStore.isLoading" class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <article class="min-w-0">
+        <!-- Video stage -->
+        <div v-if="lessonVideoUrl">
+          <VideoPlayer :key="activeLesson.id" :src="lessonVideoUrl" :title="activeLesson.title" @ended="handleVideoEnded" />
+        </div>
+
+        <!-- Lesson heading -->
+        <header class="mt-5 flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ activeLesson.module_title || activeLesson.moduleTitle || 'មេរៀន' }}</p>
+            <h1 class="mt-1 text-2xl font-bold leading-tight text-slate-900">{{ activeLesson.title }}</h1>
+            <p class="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+              <span class="inline-flex items-center gap-1.5 capitalize"><Tag class="h-4 w-4" aria-hidden="true" /> {{ activeLesson.content_type || 'Lesson' }}</span>
+              <span v-if="activeLesson.duration_minutes" class="inline-flex items-center gap-1.5"><Clock class="h-4 w-4" aria-hidden="true" /> {{ activeLesson.duration_minutes }} នាទី</span>
+              <span v-if="isCurrentCompleted" class="inline-flex items-center gap-1 font-semibold text-emerald-700">✓ Completed</span>
+            </p>
           </div>
-        <div v-if="lessonVideoUrl" class="space-y-3">
-          <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-600"><Video class="h-4 w-4 text-slate-400" aria-hidden="true" /> វីដេអូ</h2>
-          <VideoPlayer :key="activeLesson.id" v-if="lessonVideoUrl"
-            :src="lessonVideoUrl"
-            :title="activeLesson.title" 
-            @ended="handleVideoEnded"
-          />
-        </div>
-        
-        <!-- Quiz / assignment lessons: the real quizzes and homework live in their own API lists. -->
-        <CourseWork v-if="['quiz', 'assignment'].includes(activeLesson.content_type)" :courseId="courseId" :type="activeLesson.content_type" />
+        </header>
 
-        <!-- Bottom Lesson Navigation Controls -->
-        <LessonNavigation 
-          :completionRequired="false"
-          :hasPrevious="hasPrevious"
-          :hasNext="hasNext"
-          :isCompleted="isCurrentCompleted"
-          :isSaving="learningStore.isCompleting"
-          @previous="goToPrevious"
-          @next="goToNext"
-          @complete="toggleComplete"
-        />
-
-        <!-- Multi-tab Lesson Content / Resources / Notes -->
-        <LessonContent :lesson="activeLesson" />
+        <!-- Quiz / assignment lessons -->
+        <div v-if="['quiz', 'assignment'].includes(activeLesson.content_type)" class="mt-5">
+          <CourseWork :courseId="courseId" :type="activeLesson.content_type" />
         </div>
+
+        <LessonNavigation :completionRequired="false" :hasPrevious="hasPrevious" :hasNext="hasNext" :isCompleted="isCurrentCompleted"
+          :isSaving="learningStore.isCompleting" @previous="goToPrevious" @next="goToNext" @complete="toggleComplete" />
+
+        <LessonContent :lesson="activeLesson" class="mt-6" />
+
+        <p class="mt-6 hidden text-[11px] text-slate-400 sm:block">Shortcuts: <kbd class="kbd">N</kbd> next · <kbd class="kbd">P</kbd> previous · <kbd class="kbd">M</kbd> mark complete · <kbd class="kbd">F</kbd> focus mode</p>
       </article>
 
-      <!-- Right Column: Curriculum Outline (lg:col-span-4) -->
-      <aside aria-label="Course curriculum" class="xl:sticky xl:top-20 xl:max-h-[calc(100vh-7rem)]">
-        <LessonSidebar 
-          :lessons="allLessons"
-          :currentLessonId="activeLesson?.id"
-          :completedLessons="completedList"
-          @select="selectLesson"
-        />
+      <!-- Course content -->
+      <aside aria-label="Course curriculum" class="xl:sticky xl:top-0 xl:max-h-[calc(100vh-9rem)]">
+        <LessonSidebar :lessons="allLessons" :currentLessonId="activeLesson?.id" :completedLessons="completedList" @select="selectLesson" />
       </aside>
-
     </div>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, onUnmounted, watch } from 'vue'
-import { ArrowLeft, BookOpen, Tag, Video, Maximize2, Minimize2 } from 'lucide-vue-next'
+import { ArrowLeft, Tag, Clock, TrophyIcon, Maximize2, Minimize2 } from 'lucide-vue-next'
+import ProgressRing from '@/components/common/ProgressRing.vue'
 import { useUiStore } from '@/stores/ui'
 import { useRoute, useRouter } from 'vue-router'
 import { useCourseStore } from '@/stores/course'

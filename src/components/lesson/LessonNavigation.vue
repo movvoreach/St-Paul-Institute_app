@@ -1,55 +1,29 @@
 <template>
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-4">
-    <AppButton 
-      variant="secondary"
-      size="sm"
-      :disabled="!hasPrevious"
-      @click="$emit('previous')"
-      :icon="ChevronLeftIcon"
-    >
-      Previous Lesson
-    </AppButton>
-    
-    <div class="flex items-center gap-2">
-      <!-- Animated completion state -->
-      <transition name="fade" mode="out-in">
-        <button
-          v-if="isCompleted"
-          disabled
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-500/30 transition-all cursor-default"
-        >
-          <CheckCircleIcon class="w-4 h-4 text-emerald-600" />
-          <span>Lesson completed</span>
-        </button>
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-4">
+    <button type="button" :disabled="!hasPrevious" @click="$emit('previous')"
+      class="inline-flex items-center gap-1.5 rounded border border-slate-900 bg-white px-4 py-2 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400 disabled:hover:bg-white">
+      <ChevronLeftIcon class="h-4 w-4" /> Previous
+    </button>
 
-        <AppButton 
-          v-else-if="!completionRequired"
-          :loading="isSaving"
-          variant="success"
-          size="sm"
-          @click="$emit('complete')"
-        >
-          <CheckIcon class="w-4 h-4 mr-1.5" />
-          <span>Mark as Complete</span>
-        </AppButton>
-      </transition>
-    </div>
+    <transition name="fade" mode="out-in">
+      <span v-if="isCompleted" class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
+        <CheckCircleIcon class="h-5 w-5" /> Lesson completed
+      </span>
+      <button v-else-if="!completionRequired" type="button" :disabled="isSaving" @click="$emit('complete')"
+        class="inline-flex items-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 disabled:opacity-60">
+        <CheckIcon class="h-4 w-4" /> {{ isSaving ? 'Saving…' : 'Mark as complete' }}
+      </button>
+    </transition>
 
-    <AppButton 
-      variant="secondary"
-      size="sm"
-      :disabled="!hasNext"
-      @click="$emit('next')"
-    >
-      <span>Next Lesson</span>
-      <ChevronRightIcon class="w-4 h-4 ml-1.5" />
-    </AppButton>
+    <button type="button" :disabled="!hasNext" @click="$emit('next')"
+      class="inline-flex items-center gap-1.5 rounded bg-brand-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+      Next lesson <ChevronRightIcon class="h-4 w-4" />
+    </button>
   </div>
 </template>
 
 <script setup>
 import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, CheckCircleIcon } from 'lucide-vue-next'
-import AppButton from '../common/AppButton.vue'
 
 defineProps({
   completionRequired: { type: Boolean, default: false },

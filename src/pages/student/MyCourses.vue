@@ -1,82 +1,53 @@
 <template>
-  <div class="space-y-6 text-slate-800">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-6">
-      <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-xs font-bold text-[#0568a0] mb-2 font-sans">
-          <span>CURATED CURRICULUM • វគ្គសិក្សារបស់ខ្ញុំ</span>
+  <div class="text-slate-800">
+    <!-- Dark title band with underline tabs -->
+    <section class="-mx-4 -mt-8 mb-8 bg-slate-900 px-4 pt-10 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div class="mx-auto max-w-[1340px]">
+        <h1 :class="km ? '' : 'font-serif'" class="text-3xl font-bold tracking-tight sm:text-4xl">{{ km ? 'ការសិក្សារបស់ខ្ញុំ' : 'My learning' }}</h1>
+        <div class="mt-8 flex gap-6 overflow-x-auto" role="tablist">
+          <button v-for="tab in tabs" :key="tab.key" role="tab" :aria-selected="currentTab === tab.key" @click="currentTab = tab.key"
+            class="relative shrink-0 pb-3 text-sm font-bold transition-colors"
+            :class="currentTab === tab.key ? 'text-white' : 'text-slate-400 hover:text-white'">
+            {{ tab.label }} <span class="ml-1 font-normal opacity-70">{{ tabCount(tab.key) }}</span>
+            <span v-if="currentTab === tab.key" class="absolute inset-x-0 bottom-0 h-1 bg-white"></span>
+          </button>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-sans">
-          My Enrolled Courses
-        </h1>
-        <p class="text-slate-500 text-xs sm:text-sm mt-1 font-sans">
-          Pick up where you left off and complete your technical certifications.
-        </p>
       </div>
+    </section>
 
-      <!-- Filter Controls (Tabs) -->
-      <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 shadow-2xs">
-        <button 
-          v-for="tab in ['All', 'In Progress', 'Completed']" 
-          :key="tab"
-          @click="currentTab = tab"
-          class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
-          :class="[
-            currentTab === tab 
-              ? 'bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgba(5,104,160,0.7)]' 
-              : 'text-slate-600 hover:text-brand-600 hover:bg-brand-50'
-          ]"
-        >
-          {{ tab }} <span class="ml-1 opacity-70">{{ tabCount(tab) }}</span>
-        </button>
+    <!-- Filters -->
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end">
+      <div class="flex-1 overflow-x-auto">
+        <p class="mb-2 text-xs font-bold text-slate-900">{{ km ? 'ប្រភេទ' : 'Filter by category' }}</p>
+        <div class="flex gap-2 pb-1">
+          <button v-for="cat in categories" :key="cat" @click="selectedCategory = cat"
+            class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors"
+            :class="selectedCategory === cat ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'">
+            {{ cat === 'All' ? (km ? 'ទាំងអស់' : 'All') : cat }}
+          </button>
+        </div>
       </div>
+      <label class="relative w-full sm:w-72">
+        <span class="sr-only">Search my courses</span>
+        <input v-model="searchQuery" type="search" :placeholder="km ? 'ស្វែងរកវគ្គរបស់ខ្ញុំ' : 'Search my courses'"
+          class="h-11 w-full rounded-lg border border-slate-300 bg-white pl-4 pr-11 text-sm focus:border-slate-900 focus:outline-none" />
+        <span class="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md bg-brand-600 text-white"><SearchIcon class="h-4 w-4" /></span>
+      </label>
     </div>
 
-    <!-- Search & Category Filters -->
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
-      <div class="w-full sm:w-80">
-        <AppInput 
-          id="course-search" 
-          v-model="searchQuery" 
-          placeholder="Filter courses..." 
-          :icon="SearchIcon" 
-        />
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          @click="selectedCategory = cat"
-          class="chip"
-          :class="{ 'chip-active': selectedCategory === cat }"
-        >
-          {{ cat }}
-        </button>
-      </div>
+    <div v-if="isLoading && !student.courses.length" class="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div v-for="i in 4" :key="i"><div class="skeleton aspect-video"></div><div class="mt-3 space-y-2"><div class="skeleton h-4 w-5/6"></div><div class="skeleton h-3 w-1/2"></div><div class="skeleton h-1 w-full"></div></div></div>
     </div>
 
-    <div v-if="isLoading && !student.courses.length" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      <div v-for="i in 3" :key="i" class="card overflow-hidden"><div class="skeleton h-44 rounded-none"></div><div class="space-y-3 p-5"><div class="skeleton h-5 w-3/4"></div><div class="skeleton h-3 w-full"></div><div class="skeleton h-2 w-full"></div></div></div>
-    </div>
-    
-    <div v-else-if="student.error" role="alert" class="p-5 bg-white border border-rose-200 rounded-xl text-rose-700">{{ student.error }} <button @click="student.load" class="ml-3 underline">Try again</button></div>
-    <EmptyState
-      v-else-if="filteredCourses.length === 0" 
-      title="No courses found" 
-      description="No courses matched your current filter criteria."
-      actionText="Explore Catalog"
-      @action="$router.push('/courses')"
-    />
+    <div v-else-if="student.error" role="alert" class="rounded-lg border border-rose-200 bg-white p-5 text-rose-700">{{ student.error }} <button @click="student.load" class="ml-3 underline">Try again</button></div>
 
-    <!-- Courses Grid (Single Horizontal Scrollable Row) -->
- <CourseGrid 
-      v-else
-      layout="grid"
-      :courses="filteredCourses" 
-      showProgress
-      @select="id => student.openCourse(id, router)"
-    />
+    <EmptyState v-else-if="filteredCourses.length === 0"
+      :title="km ? 'រកមិនឃើញវគ្គសិក្សា' : 'No courses found'"
+      :description="km ? 'គ្មានវគ្គសិក្សាត្រូវនឹងតម្រងរបស់អ្នកទេ' : 'No courses matched your current filters.'"
+      :actionText="km ? 'ស្វែងរកវគ្គសិក្សា' : 'Browse courses'"
+      @action="router.push('/courses')" />
+
+    <CourseGrid v-else layout="grid" :courses="filteredCourses" showProgress @select="id => student.openCourse(id, router)" />
   </div>
 </template>
 
@@ -84,17 +55,27 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStudentStore } from '@/stores/student'
+import { useLangStore } from '@/stores/lang'
 import { SearchIcon } from 'lucide-vue-next'
-import AppInput from '@/components/common/AppInput.vue'
 import CourseGrid from '@/components/course/CourseGrid.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+
 const router = useRouter()
 const route = useRoute()
 const student = useStudentStore()
+const lang = useLangStore()
+const km = computed(() => lang.isKhmer)
 const isLoading = computed(() => student.isLoading)
+
+const tabs = computed(() => [
+  { key: 'All', label: km.value ? 'វគ្គទាំងអស់' : 'All courses' },
+  { key: 'In Progress', label: km.value ? 'កំពុងសិក្សា' : 'In progress' },
+  { key: 'Completed', label: km.value ? 'បានបញ្ចប់' : 'Completed' },
+])
 const currentTab = ref('All')
 const searchQuery = ref(route.query.q || '')
 const selectedCategory = ref('All')
+
 const categoryName = course => typeof course.category === 'object' ? course.category?.category_name || course.category?.name || 'Uncategorized' : course.category || 'Uncategorized'
 const categories = computed(() => ['All', ...new Set(student.courses.map(categoryName))])
 const tabCount = tab => student.courses.filter(c => tab === 'All' || (tab === 'Completed' ? c.progress >= 100 : c.progress < 100)).length
