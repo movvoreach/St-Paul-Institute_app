@@ -153,7 +153,10 @@ const handleSubmit = async () => {
     password_confirmation: form.password_confirmation
   })
 
-  if (success) {
+  if (success?.pending) {
+    // Waiting for an administrator: no sign-in yet.
+    successMsg.value = success.message || 'Registered. Your account is waiting for administrator approval. / កំពុងរង់ចាំការអនុម័ត'
+  } else if (success) {
     // The API signs the new account in, so go straight to the portal.
     successMsg.value = '✓ Account created! Opening your dashboard…'
     setTimeout(() => {

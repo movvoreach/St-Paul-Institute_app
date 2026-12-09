@@ -65,9 +65,13 @@ export const useAuthStore = defineStore('auth', {
       this.fieldErrors = {}
       try {
         const { data } = await authService.register(payload)
+        // The school may require an administrator to approve new accounts first.
+        if (data.status === 'pending_approval' || !data.token) {
+          return { pending: true, message: data.message }
+        }
         setRemember(true)
-        if (data.token) this.setSession(data.token, data.user)
-        return true
+        this.setSession(data.token, data.user)
+        return { pending: false }
       } catch (err) {
         this.fieldErrors = fieldErrors(err)
         this.error = apiMessage(err, 'Registration failed')
