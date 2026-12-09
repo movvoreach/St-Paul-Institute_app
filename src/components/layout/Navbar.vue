@@ -31,31 +31,31 @@
             ABOUT
           </a>
 
-          <!-- OUR EXPERTISE -->
+          <!-- MAJORS -->
           <a 
             @click.prevent="navigateToSection('#service')" 
             href="#service"
             class="text-[11px] lg:text-xs font-bold tracking-[0.1em] lg:tracking-[0.14em] uppercase py-5 text-slate-500 hover:text-[#0568a0] transition-colors cursor-pointer whitespace-nowrap"
           >
-            OUR EXPERTISE
+            MAJORS
           </a>
 
-          <!-- CLIENTS & PARTNERS -->
+          <!-- PARTNERS -->
           <a 
             @click.prevent="navigateToSection('#clients')" 
             href="#clients"
             class="text-[11px] lg:text-xs font-bold tracking-[0.1em] lg:tracking-[0.14em] uppercase py-5 text-slate-500 hover:text-[#0568a0] transition-colors cursor-pointer whitespace-nowrap"
           >
-            CLIENTS &amp; PARTNERS
+            PARTNERS
           </a>
 
-          <!-- WORK WITH US -->
+          <!-- CONTACT -->
           <a 
             @click.prevent="navigateToSection('#contact')" 
             href="#contact"
             class="text-[11px] lg:text-xs font-bold tracking-[0.1em] lg:tracking-[0.14em] uppercase py-5 text-slate-500 hover:text-[#0568a0] transition-colors cursor-pointer whitespace-nowrap"
           >
-            WORK WITH US
+            CONTACT
           </a>
 
           <!-- ALL COURSES -->
@@ -249,21 +249,21 @@
         href="#service"
         class="block px-3 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
       >
-        OUR EXPERTISE
+        MAJORS
       </a>
       <a 
         @click.prevent="navigateToSection('#clients'); mobileMenuOpen = false" 
         href="#clients"
         class="block px-3 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
       >
-        CLIENTS &amp; PARTNERS
+        PARTNERS
       </a>
       <a 
         @click.prevent="navigateToSection('#contact'); mobileMenuOpen = false" 
         href="#contact"
         class="block px-3 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
       >
-        WORK WITH US
+        CONTACT
       </a>
       <router-link 
         to="/courses" 

@@ -1,7 +1,7 @@
 <template>
   <div class="text-slate-800">
     <!-- Dark course bar -->
-    <section class="-mx-4 -mt-8 mb-6 bg-slate-900 px-4 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+    <section class="mb-6 rounded-xl bg-slate-900 px-4 text-white shadow-sm sm:px-5">
       <div class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <router-link :to="`/student/courses/${courseId}`" class="flex min-w-0 flex-1 items-center gap-3 hover:text-slate-200" :title="activeCourseTitle">
           <ArrowLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -39,12 +39,12 @@
         <!-- Lesson heading -->
         <header class="mt-5 flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0">
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ activeLesson.module_title || activeLesson.moduleTitle || 'មេរៀន' }}</p>
+            <p class="text-xs font-bold uppercase tracking-wide text-brand-600">{{ activeLesson.module_title || activeLesson.moduleTitle || (km ? 'មេរៀន' : 'Lesson') }}</p>
             <h1 class="mt-1 text-2xl font-bold leading-tight text-slate-900">{{ activeLesson.title }}</h1>
-            <p class="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-500">
-              <span class="inline-flex items-center gap-1.5 capitalize"><Tag class="h-4 w-4" aria-hidden="true" /> {{ activeLesson.content_type || 'Lesson' }}</span>
-              <span v-if="activeLesson.duration_minutes" class="inline-flex items-center gap-1.5"><Clock class="h-4 w-4" aria-hidden="true" /> {{ activeLesson.duration_minutes }} នាទី</span>
-              <span v-if="isCurrentCompleted" class="inline-flex items-center gap-1 font-semibold text-emerald-700">✓ Completed</span>
+            <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><Tag class="h-4 w-4" aria-hidden="true" /> {{ typeLabel }}</span>
+              <span v-if="activeLesson.duration_minutes" class="inline-flex items-center gap-1.5"><Clock class="h-4 w-4" aria-hidden="true" /> {{ activeLesson.duration_minutes }} {{ km ? 'នាទី' : 'min' }}</span>
+              <span v-if="isCurrentCompleted" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700"><CheckIcon class="h-3.5 w-3.5" aria-hidden="true" /> {{ km ? 'បានបញ្ចប់' : 'Completed' }}</span>
             </p>
           </div>
         </header>
@@ -72,7 +72,8 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, watch } from 'vue'
-import { ArrowLeft, Tag, Clock, TrophyIcon, Maximize2, Minimize2 } from 'lucide-vue-next'
+import { ArrowLeft, Tag, Clock, TrophyIcon, Maximize2, Minimize2, CheckIcon } from 'lucide-vue-next'
+import { useLangStore } from '@/stores/lang'
 import ProgressRing from '@/components/common/ProgressRing.vue'
 import { useUiStore } from '@/stores/ui'
 import { useRoute, useRouter } from 'vue-router'
@@ -92,6 +93,12 @@ const learningStore = useLearningStore()
 const courseId = computed(() => route.params.courseId)
 const activeCourseTitle = computed(() => courseStore.currentCourse?.title || 'Course')
 const activeLesson = computed(() => learningStore.currentLesson)
+const km = computed(() => useLangStore().isKhmer)
+const TYPE_LABELS = {
+  video: ['វីដេអូ', 'Video'], lesson: ['មេរៀន', 'Lesson'], page: ['អត្ថបទ', 'Reading'], file: ['ឯកសារ', 'File'],
+  url: ['តំណភ្ជាប់', 'Link'], quiz: ['តេស្ត', 'Quiz'], assignment: ['កិច្ចការ', 'Assignment'], forum: ['វេទិកា', 'Forum'],
+}
+const typeLabel = computed(() => (TYPE_LABELS[activeLesson.value?.content_type] || TYPE_LABELS.lesson)[km.value ? 0 : 1])
 const lessonVideoUrl = computed(() => activeLesson.value?.content_type === 'file' ? '' : (activeLesson.value?.videoUrl || activeLesson.value?.video_url || '') )
 const completedList = computed(() => learningStore.completedLessons)
 const allLessons = computed(() => learningStore.lessons.map(lesson => ({ ...lesson, isCompleted: completedList.value.includes(lesson.id), isLocked: false })))

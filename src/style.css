@@ -113,6 +113,10 @@
     animation: var(--animate-shimmer);
   }
 
+  /* Scrolls sideways without showing a scrollbar (swipeable chip rows). */
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
   .chip {
     display: inline-flex; align-items: center; gap: 0.35rem;
     border-radius: 9999px; padding: 0.4rem 0.9rem;

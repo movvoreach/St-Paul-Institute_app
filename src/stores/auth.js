@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import * as authService from '@/services/auth'
-import { setToken, setUser, removeToken, removeUser, getUser, getToken } from '@/utils/auth'
+import { setToken, setUser, removeToken, removeUser, getUser, getToken, setRemember } from '@/utils/auth'
 import { apiMessage, fieldErrors } from '@/utils/errors'
 import { useSummaryStore } from '@/stores/summary'
 import { useStudentStore } from '@/stores/student'
@@ -38,12 +38,14 @@ export const useAuthStore = defineStore('auth', {
         if (error.response?.status === 401) this.clear()
       }
     },
-    async login(credentials) {
+    // `remember` keeps the session after the browser closes; otherwise it ends with the browser.
+    async login(credentials, remember = false) {
       this.isLoading = true
       this.error = null
       this.fieldErrors = {}
       try {
         const { data } = await authService.login(credentials)
+        setRemember(remember)
         useSummaryStore().reset()
         useStudentStore().$reset()
         this.setSession(data.token, data.user)
@@ -63,6 +65,7 @@ export const useAuthStore = defineStore('auth', {
       this.fieldErrors = {}
       try {
         const { data } = await authService.register(payload)
+        setRemember(true)
         if (data.token) this.setSession(data.token, data.user)
         return true
       } catch (err) {

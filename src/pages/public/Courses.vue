@@ -24,16 +24,20 @@
 
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <!-- Filters -->
-      <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          <button v-for="cat in categories" :key="cat.name" @click="selectedCategory = cat.name" class="chip" :class="{ 'chip-active': selectedCategory === cat.name }">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <!-- Phones: one swipeable row. Wider screens: chips wrap so every category stays visible. -->
+        <div role="group" :aria-label="km ? 'ប្រភេទវគ្គសិក្សា' : 'Course categories'"
+          class="no-scrollbar -mx-4 flex flex-1 gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+          <button v-for="cat in categories" :key="cat.name" type="button" @click="selectedCategory = cat.name"
+            class="chip shrink-0" :class="{ 'chip-active': selectedCategory === cat.name }" :aria-pressed="selectedCategory === cat.name">
             {{ cat.name === 'All' ? (km ? 'ទាំងអស់' : 'All') : cat.name }}
-            <span class="rounded-full px-1.5 text-[10px]" :class="selectedCategory === cat.name ? 'bg-white/20' : 'bg-slate-100'">{{ cat.count }}</span>
+            <span class="min-w-5 rounded-full px-1.5 text-center text-[10px] leading-4" :class="selectedCategory === cat.name ? 'bg-white/20' : 'bg-slate-100 text-slate-500'">{{ cat.count }}</span>
           </button>
         </div>
-        <label class="flex shrink-0 items-center gap-2 text-sm text-slate-500">
-          <ArrowUpDownIcon class="h-4 w-4" />
-          <select v-model="sort" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none transition-colors hover:border-brand-600 focus:border-brand-600">
+        <label class="flex shrink-0 items-center gap-2 py-1 text-sm text-slate-500">
+          <ArrowUpDownIcon class="h-4 w-4" aria-hidden="true" />
+          <span class="whitespace-nowrap">{{ km ? 'តម្រៀប' : 'Sort' }}</span>
+          <select v-model="sort" class="cursor-pointer rounded-full border border-slate-200 bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-700 outline-none transition-colors hover:border-brand-600 focus:border-brand-600">
             <option value="new">{{ km ? 'ថ្មីបំផុត' : 'Newest' }}</option>
             <option value="az">{{ km ? 'ឈ្មោះ A–Z' : 'Title A–Z' }}</option>
             <option value="lessons">{{ km ? 'មេរៀនច្រើនបំផុត' : 'Most lessons' }}</option>

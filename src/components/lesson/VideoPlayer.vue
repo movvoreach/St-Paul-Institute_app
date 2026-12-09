@@ -12,9 +12,7 @@
       </div>
     </div>
     <p v-if="playbackError" role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{{ playbackError }}</p>
-    <div v-if="source.original" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span v-if="source.type === 'embed'">When you finish watching, mark this lesson complete below.</span>
-      <span v-else>Use the player controls to adjust playback speed or enter fullscreen.</span>
+    <div v-if="source.original" class="flex justify-end text-xs">
       <a :href="source.original" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#0568a0] hover:underline">Open video ↗</a>
     </div>
   </div>

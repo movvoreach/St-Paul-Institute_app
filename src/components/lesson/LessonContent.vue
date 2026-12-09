@@ -3,12 +3,12 @@
     <div class="mb-6 flex gap-6 overflow-x-auto border-b border-slate-200" role="tablist">
       <button v-for="tab in ['Overview', 'Resources', 'Notes']" :key="tab" role="tab" :aria-selected="activeTab === tab" @click="activeTab = tab"
         class="relative shrink-0 pb-3 text-base font-bold transition-colors" :class="activeTab === tab ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'">
-        {{ tab }}<span v-if="activeTab === tab" class="absolute inset-x-0 bottom-0 h-0.5 bg-current"></span>
+        {{ km ? TAB_KM[tab] : tab }}<span v-if="activeTab === tab" class="absolute inset-x-0 bottom-0 h-0.5 bg-current"></span>
       </button>
     </div>
-    <div v-if="activeTab === 'Overview'" class="text-sm leading-7">
-      <p v-if="lesson.summary" class="mb-4 text-slate-500">{{ lesson.summary }}</p>
-      <div v-if="bodyHtml" v-html="bodyHtml" class="lesson-body"></div>
+    <div v-if="activeTab === 'Overview'" class="max-w-3xl text-[15px] leading-7 text-slate-700">
+      <p v-if="lesson.summary" class="mb-5 border-l-4 border-brand-600 bg-white py-2 pl-4 pr-3 text-slate-600">{{ lesson.summary }}</p>
+      <div v-if="bodyHtml" ref="bodyRef" v-html="bodyHtml" class="lesson-body" @click="onBodyClick"></div>
       <p v-else class="text-slate-500">No written content has been added to this lesson.</p>
     </div>
     <div v-else-if="activeTab === 'Resources'" class="space-y-3 text-sm">
@@ -26,16 +26,38 @@
   </div>
 </template>
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useLangStore } from '@/stores/lang'
 import { useAuthStore } from '@/stores/auth'
 import { renderLessonBody } from '@/utils/richText'
 const props = defineProps({ lesson: { type: Object, required: true } })
 const auth = useAuthStore()
 const activeTab = ref('Overview')
+const km = computed(() => useLangStore().isKhmer)
+const TAB_KM = { Overview: 'ទិដ្ឋភាពទូទៅ', Resources: 'ឯកសារ', Notes: 'កំណត់ចំណាំ' }
+
 const personalNotes = ref('')
 const noteStatus = ref('Notes are saved on this device.')
 // Sanitised: lesson text may be HTML or Markdown written by teachers.
 const bodyHtml = computed(() => renderLessonBody(props.lesson.content || props.lesson.body))
+// Give every code block a "Copy" button (added after v-html renders).
+const bodyRef = ref(null)
+watch([() => bodyHtml.value, activeTab], async () => {
+  await nextTick()
+  bodyRef.value?.querySelectorAll('pre').forEach(pre => {
+    if (pre.parentElement?.classList.contains('code-block')) return
+    const wrap = document.createElement('div'); wrap.className = 'code-block'
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'code-copy'; btn.textContent = 'Copy'
+    pre.replaceWith(wrap); wrap.append(btn, pre)
+  })
+}, { immediate: true })
+const onBodyClick = async event => {
+  const btn = event.target.closest?.('.code-copy')
+  if (!btn) return
+  try { await navigator.clipboard.writeText(btn.nextElementSibling?.innerText || ''); btn.textContent = 'Copied ✓' }
+  catch { btn.textContent = 'Copy failed' }
+  setTimeout(() => { btn.textContent = 'Copy' }, 1500)
+}
 const key = computed(() => `spi-notes:${auth.user?.id}:${props.lesson.id}`)
 const safeResourceUrl = computed(() => {
   const value = props.lesson.external_url || props.lesson.file_url || props.lesson.metadata?.resource_url || (props.lesson.content_type === 'file' ? props.lesson.video_url : '')
@@ -64,8 +86,13 @@ const exportNotes = () => {
 .lesson-body :deep(ol) { list-style: decimal; padding-left: 1.4rem; margin: 0.5rem 0; }
 .lesson-body :deep(li) { margin: 0.2rem 0; }
 .lesson-body :deep(code) { background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 0.3rem; font-size: 0.85em; }
-.lesson-body :deep(pre code) { background: none; padding: 0; }
+.lesson-body :deep(pre code) { background: none; padding: 0; font-size: inherit; color: inherit; }
 .lesson-body :deep(blockquote) { border-left: 3px solid #0568a0; padding-left: 0.9rem; color: #475569; margin: 0.75rem 0; }
 .lesson-body :deep(a) { color: #0568a0; text-decoration: underline; }
-.lesson-body :deep(pre) { overflow-x: auto; background: #f1f5f9; padding: 1rem; border-radius: 0.5rem; }
+/* Dark, editor-style code blocks */
+.lesson-body :deep(.code-block) { position: relative; margin: 1rem 0; }
+.lesson-body :deep(pre) { overflow-x: auto; margin: 1rem 0; background: #0f172a; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.55; tab-size: 2; }
+.lesson-body :deep(.code-block pre) { margin: 0; padding-right: 5rem; }
+.lesson-body :deep(.code-copy) { position: absolute; top: 0.6rem; right: 0.6rem; border: 1px solid rgba(255,255,255,.2); border-radius: 0.4rem; padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 600; color: #cbd5e1; background: rgba(255,255,255,.06); transition: background .15s, color .15s; }
+.lesson-body :deep(.code-copy:hover) { background: rgba(255,255,255,.15); color: #fff; }
 </style>
