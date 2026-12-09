@@ -38,6 +38,10 @@ const routes = [
       { path: 'progress', name: 'Progress', component: () => import('@/pages/student/Progress.vue') },
       { path: 'certificates', name: 'Certificates', component: () => import('@/pages/student/Certificates.vue') },
       { path: 'profile', name: 'Profile', component: () => import('@/pages/student/Profile.vue') },
+      { path: 'discussions', name: 'Discussions', component: () => import('@/pages/student/Discussions.vue') },
+      { path: 'discussions/:id', name: 'DiscussionDetail', component: () => import('@/pages/student/DiscussionDetail.vue') },
+      { path: 'calendar', name: 'StudentCalendar', component: () => import('@/pages/student/Calendar.vue') },
+      { path: 'notifications', name: 'Notifications', component: () => import('@/pages/student/Notifications.vue') },
       { path: '', redirect: '/student/dashboard' }
     ]
   },

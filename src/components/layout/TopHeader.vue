@@ -41,36 +41,66 @@
 
         <!-- Notifications -->
         <div class="relative" ref="notifMenuRef">
-          <button @click="toggleNotifications" title="Notifications"
-            :aria-label="`Notifications${summary.upcoming.length ? `, ${summary.upcoming.length} items` : ''}`"
+          <button @click="toggleNotifications" :title="km ? 'ការជូនដំណឹង' : 'Notifications'"
+            :aria-label="`Notifications${badgeCount ? `, ${badgeCount} new` : ''}`" :aria-expanded="showNotifications"
             class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand-600">
             <BellIcon class="h-5 w-5" />
-            <span v-if="summary.upcoming.length" class="absolute right-1 top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white"
-              :class="summary.overdueCount ? 'bg-rose-500' : 'bg-brand-600'">{{ summary.upcoming.length }}</span>
+            <span v-if="badgeCount" class="absolute right-1 top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white"
+              :class="notifications.unread || summary.overdueCount ? 'bg-rose-500' : 'bg-brand-600'">{{ badgeCount > 9 ? '9+' : badgeCount }}</span>
           </button>
 
           <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0 -translate-y-1">
-            <div v-if="showNotifications" class="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border border-slate-200 bg-white text-slate-800 shadow-[0_8px_24px_rgba(15,23,42,0.16)]">
-              <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                <span class="text-sm font-bold text-slate-900">{{ km ? 'ការងារត្រូវធ្វើ' : 'Due soon' }}</span>
-                <span v-if="summary.overdueCount" class="rounded bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600">{{ summary.overdueCount }} overdue</span>
+            <div v-if="showNotifications" class="absolute right-0 top-full z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-lg border border-slate-200 bg-white text-slate-800 shadow-[0_8px_24px_rgba(15,23,42,0.16)]">
+              <div class="flex border-b border-slate-200 text-sm font-semibold" role="tablist">
+                <button v-for="t in ['news', 'due']" :key="t" role="tab" :aria-selected="bellTab === t" @click="bellTab = t"
+                  class="flex-1 px-4 py-3 transition-colors" :class="bellTab === t ? 'border-b-2 border-brand-600 text-slate-900' : 'text-slate-500 hover:text-slate-800'">
+                  {{ t === 'news' ? (km ? 'ការជូនដំណឹង' : 'Notifications') : (km ? 'ការងារត្រូវធ្វើ' : 'Due soon') }}
+                  <span v-if="t === 'news' && notifications.unread" class="ml-1 rounded-full bg-rose-500 px-1.5 text-[10px] text-white">{{ notifications.unread }}</span>
+                  <span v-if="t === 'due' && summary.upcoming.length" class="ml-1 rounded-full bg-slate-200 px-1.5 text-[10px] text-slate-700">{{ summary.upcoming.length }}</span>
+                </button>
               </div>
-              <div v-if="summary.isLoading && !summary.data" class="space-y-2 p-3"><div v-for="i in 3" :key="i" class="skeleton h-11"></div></div>
-              <p v-else-if="!summary.upcoming.length" class="p-4 text-sm text-slate-500">🎉 {{ km ? 'គ្មានការងារត្រូវធ្វើ' : 'You are all caught up.' }}</p>
-              <ul v-else class="max-h-80 overflow-y-auto py-1">
-                <li v-for="item in summary.upcoming" :key="item.type + item.id">
-                  <router-link :to="item.type === 'quiz' ? `/student/quiz/${item.id}` : `/student/homework/${item.id}`" @click="showNotifications = false"
-                    class="group flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-slate-50">
-                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="item.overdue ? 'bg-rose-500' : 'bg-brand-600'"></span>
-                    <span class="min-w-0">
-                      <span class="block truncate text-sm font-semibold text-slate-800 group-hover:text-brand-600">{{ item.title }}</span>
-                      <span class="block text-xs" :class="item.overdue ? 'text-rose-600' : 'text-slate-500'">
-                        {{ item.type === 'quiz' ? 'Quiz' : 'Homework' }} · {{ item.overdue ? 'Overdue' : item.due_at ? `Due ${new Date(item.due_at).toLocaleDateString()}` : 'No due date' }}
+
+              <template v-if="bellTab === 'news'">
+                <div v-if="notifications.isLoading && !notifications.items.length" class="space-y-2 p-3"><div v-for="i in 3" :key="i" class="skeleton h-11"></div></div>
+                <p v-else-if="!notifications.items.length" class="p-4 text-sm text-slate-500">{{ km ? 'មិនទាន់មានការជូនដំណឹងទេ' : 'No notifications yet.' }}</p>
+                <ul v-else class="max-h-80 overflow-y-auto py-1">
+                  <li v-for="n in notifications.items" :key="n.id">
+                    <button type="button" @click="openNotification(n)" class="group flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-slate-50" :class="n.read ? '' : 'bg-brand-50/60'">
+                      <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="n.read ? 'bg-slate-200' : 'bg-brand-600'"></span>
+                      <span class="min-w-0">
+                        <span class="block truncate text-sm font-semibold text-slate-800 group-hover:text-brand-600">{{ n.title }}</span>
+                        <span class="line-clamp-2 block text-xs text-slate-500">{{ n.body }}</span>
                       </span>
-                    </span>
-                  </router-link>
-                </li>
-              </ul>
+                    </button>
+                  </li>
+                </ul>
+                <div class="flex justify-between border-t border-slate-200 px-4 py-2.5 text-xs font-semibold">
+                  <button v-if="notifications.unread" @click="notifications.markAll()" class="text-slate-500 hover:text-brand-600">{{ km ? 'អានទាំងអស់' : 'Mark all read' }}</button><span v-else></span>
+                  <router-link to="/student/notifications" @click="showNotifications = false" class="text-brand-600">{{ km ? 'មើលទាំងអស់ →' : 'See all →' }}</router-link>
+                </div>
+              </template>
+
+              <template v-else>
+                <div v-if="summary.isLoading && !summary.data" class="space-y-2 p-3"><div v-for="i in 3" :key="i" class="skeleton h-11"></div></div>
+                <p v-else-if="!summary.upcoming.length" class="p-4 text-sm text-slate-500">🎉 {{ km ? 'គ្មានការងារត្រូវធ្វើ' : 'You are all caught up.' }}</p>
+                <ul v-else class="max-h-80 overflow-y-auto py-1">
+                  <li v-for="item in summary.upcoming" :key="item.type + item.id">
+                    <router-link :to="item.type === 'quiz' ? `/student/quiz/${item.id}` : `/student/homework/${item.id}`" @click="showNotifications = false"
+                      class="group flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-slate-50">
+                      <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="item.overdue ? 'bg-rose-500' : 'bg-brand-600'"></span>
+                      <span class="min-w-0">
+                        <span class="block truncate text-sm font-semibold text-slate-800 group-hover:text-brand-600">{{ item.title }}</span>
+                        <span class="block text-xs" :class="item.overdue ? 'text-rose-600' : 'text-slate-500'">
+                          {{ item.type === 'quiz' ? 'Quiz' : 'Homework' }} · {{ item.overdue ? 'Overdue' : item.due_at ? `Due ${new Date(item.due_at).toLocaleDateString()}` : 'No due date' }}
+                        </span>
+                      </span>
+                    </router-link>
+                  </li>
+                </ul>
+                <div class="border-t border-slate-200 px-4 py-2.5 text-right text-xs font-semibold">
+                  <router-link to="/student/calendar" @click="showNotifications = false" class="text-brand-600">{{ km ? 'បើកប្រតិទិន →' : 'Open calendar →' }}</router-link>
+                </div>
+              </template>
             </div>
           </Transition>
         </div>
@@ -125,6 +155,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useLangStore } from '@/stores/lang'
 import { useSummaryStore } from '@/stores/summary'
 import { useUiStore } from '@/stores/ui'
+import { useNotificationStore } from '@/stores/notifications'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 import { useStudentNav } from './studentNav'
 import { MenuIcon, SearchIcon, BellIcon, LogOutIcon, SunIcon, MoonIcon } from 'lucide-vue-next'
@@ -136,6 +167,9 @@ const authStore = useAuthStore()
 const langStore = useLangStore()
 const summary = useSummaryStore()
 const ui = useUiStore()
+const notifications = useNotificationStore()
+const bellTab = ref('news')
+const badgeCount = computed(() => notifications.unread + summary.overdueCount)
 const { items, isActive, km } = useStudentNav()
 const primaryLinks = computed(() => items.value.filter(i => i.primary))
 
@@ -149,7 +183,13 @@ const userInitial = computed(() => (authStore.user?.name || 'S').charAt(0).toUpp
 
 const toggleNotifications = () => {
   showNotifications.value = !showNotifications.value
-  if (showNotifications.value) summary.load()
+  if (showNotifications.value) { summary.load(); notifications.load({ force: true }) }
+}
+
+const openNotification = async n => {
+  showNotifications.value = false
+  await notifications.markRead(n)
+  if (n.link && n.link.startsWith('/')) router.push(n.link)
 }
 
 const handleSearch = () => {
@@ -159,6 +199,7 @@ const handleSearch = () => {
 
 const handleLogout = async () => {
   showUserMenu.value = false
+  notifications.reset()
   await authStore.logout()
   router.push('/login')
 }
@@ -168,6 +209,6 @@ const handleClickOutside = e => {
   if (notifMenuRef.value && !notifMenuRef.value.contains(e.target)) showNotifications.value = false
 }
 
-onMounted(() => { document.addEventListener('click', handleClickOutside); summary.load() })
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+onMounted(() => { document.addEventListener('click', handleClickOutside); summary.load(); notifications.startPolling() })
+onUnmounted(() => { document.removeEventListener('click', handleClickOutside); notifications.stopPolling() })
 </script>
