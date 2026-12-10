@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   LayoutDashboardIcon, LibraryIcon, CompassIcon, HelpCircleIcon, FileCheckIcon,
-  AwardIcon, TrendingUpIcon, SettingsIcon, MessagesSquareIcon, CalendarDaysIcon, BellIcon,
+  AwardIcon, TrendingUpIcon, SettingsIcon, MessagesSquareIcon, CalendarDaysIcon, BellIcon, GraduationCapIcon,
 } from 'lucide-vue-next'
 import { useLangStore } from '@/stores/lang'
 
@@ -22,6 +22,7 @@ export function useStudentNav() {
     { name: km.value ? 'ពិភាក្សា' : 'Discussions', href: '/student/discussions', icon: MessagesSquareIcon, primary: true },
     { name: km.value ? 'ប្រតិទិន' : 'Calendar', href: '/student/calendar', icon: CalendarDaysIcon, primary: true },
     { name: km.value ? 'ការជូនដំណឹង' : 'Notifications', href: '/student/notifications', icon: BellIcon },
+    { name: km.value ? 'លទ្ធផលសិក្សា' : 'My results', href: '/student/results', icon: GraduationCapIcon },
     { name: km.value ? 'វឌ្ឍនភាព' : 'Progress', href: '/student/progress', icon: TrendingUpIcon },
     { name: km.value ? 'វិញ្ញាបនបត្រ' : 'Certificates', href: '/student/certificates', icon: AwardIcon },
     { name: km.value ? 'ការកំណត់' : 'Settings', href: '/student/profile', icon: SettingsIcon },

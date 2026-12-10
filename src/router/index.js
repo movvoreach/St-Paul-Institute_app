@@ -36,6 +36,7 @@ const routes = [
       { path: 'quiz/:quizId', name: 'Quiz', component: () => import('@/pages/student/Quiz.vue') },
       { path: 'homework/:homeworkId', name: 'Homework', component: () => import('@/pages/student/Homework.vue') },
       { path: 'progress', name: 'Progress', component: () => import('@/pages/student/Progress.vue') },
+      { path: 'results', name: 'StudentResults', component: () => import('@/pages/student/Results.vue') },
       { path: 'certificates', name: 'Certificates', component: () => import('@/pages/student/Certificates.vue') },
       { path: 'profile', name: 'Profile', component: () => import('@/pages/student/Profile.vue') },
       { path: 'discussions', name: 'Discussions', component: () => import('@/pages/student/Discussions.vue') },
