@@ -1,19 +1,19 @@
 <template>
   <div :class="[
-    'rounded-xl p-4 flex items-start gap-3 text-sm backdrop-blur-md transition-all font-sans',
-    type === 'success' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30' : '',
-    type === 'error' ? 'bg-rose-500/10 text-rose-300 border border-rose-500/30' : '',
-    type === 'warning' ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30' : '',
-    type === 'info' ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30' : ''
+    'rounded-xl p-3.5 flex items-start gap-3 text-sm border',
+    type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : '',
+    type === 'error' ? 'bg-rose-50 text-rose-800 border-rose-200' : '',
+    type === 'warning' ? 'bg-amber-50 text-amber-800 border-amber-200' : '',
+    type === 'info' ? 'bg-brand-50 text-brand-800 border-brand-200' : ''
   ]">
     <component :is="icon" class="h-5 w-5 flex-shrink-0 mt-0.5" :class="[
-      type === 'success' ? 'text-emerald-400' : '',
-      type === 'error' ? 'text-rose-400' : '',
-      type === 'warning' ? 'text-amber-400' : '',
-      type === 'info' ? 'text-cyan-400' : ''
+      type === 'success' ? 'text-emerald-600' : '',
+      type === 'error' ? 'text-rose-600' : '',
+      type === 'warning' ? 'text-amber-600' : '',
+      type === 'info' ? 'text-brand-600' : ''
     ]" />
     <div class="flex-grow">
-      <p class="font-bold tracking-tight" v-if="title">{{ title }}</p>
+      <p class="font-semibold" v-if="title">{{ title }}</p>
       <div :class="title ? 'mt-1 text-xs opacity-90' : ''">
         <slot></slot>
       </div>

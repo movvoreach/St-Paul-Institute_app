@@ -10,13 +10,13 @@
         v-if="isLoading" 
         class="fixed inset-0 z-[99999] bg-white flex items-center justify-center select-none"
       >
-        <div class="flex flex-col items-center justify-center animate-logo-pulse px-4">
-          <!-- Centered Official SPI Logo Image -->
-          <img 
-            src="/images/SPI-logo-landscape.png" 
-            alt="St. Paul Institute" 
-            class="h-14 sm:h-20 md:h-24 w-auto object-contain"
+        <div class="flex flex-col items-center justify-center gap-8 px-4">
+          <img
+            src="/images/SPI-logo-landscape.png"
+            alt="St. Paul Institute"
+            class="animate-logo-pulse h-14 w-auto object-contain sm:h-20 md:h-24"
           />
+          <LoadingDots :size="14" />
         </div>
       </div>
     </Transition>
@@ -31,6 +31,7 @@
 import { ref, onMounted } from 'vue'
 import ScrollToTop from '@/components/common/ScrollToTop.vue'
 import ToastHost from '@/components/common/ToastHost.vue'
+import LoadingDots from '@/components/common/LoadingDots.vue'
 
 // Show the logo splash once per browser session, not on every reload.
 let seen = false

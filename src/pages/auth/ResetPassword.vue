@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
-    <div class="mb-10">
-      <h2 class="text-3xl font-bold text-slate-900 mb-2 font-sans tracking-tight">Set new password</h2>
-      <p class="text-slate-500">Your new password must be different from previously used passwords.</p>
+    <div class="auth-heading">
+      <h1>កំណត់ពាក្យសម្ងាត់ថ្មី (Set new password)</h1>
+      <p>Your new password must be different from previously used passwords.</p>
     </div>
 
     <AppAlert v-if="!token" type="error" title="This page needs the link from your reset email." class="mb-6" />

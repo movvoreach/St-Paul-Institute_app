@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { getToken } from '@/utils/auth'
+import { getToken, getUser } from '@/utils/auth'
 
 const routes = [
   {
@@ -11,6 +11,7 @@ const routes = [
       { path: 'register', redirect: '/login' },
       { path: 'forgot-password', name: 'ForgotPassword', component: () => import('@/pages/auth/ForgotPassword.vue'), meta: { guestOnly: true } },
       { path: 'reset-password', name: 'ResetPassword', component: () => import('@/pages/auth/ResetPassword.vue'), meta: { guestOnly: true } },
+      { path: 'change-password', name: 'ChangePassword', component: () => import('@/pages/auth/ChangePassword.vue'), meta: { requiresAuth: true } },
       { path: 'courses', redirect: to => getToken() ? '/student/courses' : { name: 'Login', query: { redirect: to.fullPath } } },
       { path: 'courses/:id', redirect: to => getToken() ? `/student/courses/${to.params.id}` : { name: 'Login', query: { redirect: to.fullPath } } },
       { path: 'course/:id', redirect: to => getToken() ? `/student/courses/${to.params.id}` : { name: 'Login', query: { redirect: to.fullPath } } },
@@ -60,8 +61,15 @@ router.beforeEach((to, from, next) => {
   const token = getToken()
   const isAuthenticated = !!token
 
+  // Signed in with an emailed temporary password: nothing else opens until they choose their own.
+  const mustChange = isAuthenticated && !!getUser()?.must_change_password
+
   if (to.meta.requiresAuth && !isAuthenticated) {
     next({ name: 'Login', query: { redirect: to.fullPath } })
+  } else if (mustChange && to.name !== 'ChangePassword') {
+    next({ name: 'ChangePassword' })
+  } else if (!mustChange && to.name === 'ChangePassword') {
+    next({ name: 'StudentDashboard' })
   } else if (to.meta.guestOnly && isAuthenticated) {
     next({ name: 'StudentDashboard' })
   } else {

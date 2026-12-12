@@ -8,7 +8,7 @@ import { computed } from 'vue'
 // States from the API: homework todo/overdue/submitted/late/graded, quiz todo/tried/passed.
 const props = defineProps({ state: { type: String, default: 'todo' } })
 const styles = {
-  todo: { label: 'To do', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+  todo: { label: 'To do', cls: 'bg-brand-50 text-brand-700 border-brand-200' },
   overdue: { label: 'Overdue', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
   submitted: { label: 'Submitted', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
   late: { label: 'Submitted late', cls: 'bg-amber-50 text-amber-700 border-amber-200' },

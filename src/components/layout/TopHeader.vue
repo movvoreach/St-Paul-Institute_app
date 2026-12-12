@@ -1,40 +1,69 @@
 <template>
-  <header class="relative z-30 flex-shrink-0 border-b border-slate-200 bg-white shadow-[0_2px_4px_rgba(15,23,42,0.06),0_4px_12px_rgba(15,23,42,0.06)]">
-    <div class="mx-auto flex h-[72px] max-w-[1600px] items-center gap-4 px-4 sm:px-6">
+  <header class="relative z-30 flex-shrink-0 border-b border-slate-200 bg-white">
+    <div class="flex h-16 w-full items-center gap-3 px-4 sm:px-6 xl:px-10">
       <!-- Mobile menu toggle -->
-      <button @click="$emit('toggle-mobile')" class="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden" aria-label="Open navigation">
+      <button @click="$emit('toggle-mobile')" class="rounded-xl p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 xl:hidden" aria-label="Open navigation">
         <MenuIcon class="h-5 w-5" />
       </button>
 
       <!-- Logo -->
-      <router-link to="/student/dashboard" class="keep-white flex shrink-0 items-center rounded-lg bg-white p-1" aria-label="SPI Portal home">
-        <img src="/images/SPI-logo-landscape.png" alt="St. Paul Institute" class="h-8 w-auto object-contain" />
+      <router-link to="/student/dashboard" class="flex shrink-0 items-center pr-2 lg:pr-4" aria-label="Dashboard">
+        <img src="/images/SPI-logo-landscape.png" alt="St. Paul Institute" class="h-9 w-auto sm:h-11" />
       </router-link>
 
-      <!-- Primary links (desktop) -->
-      <nav class="hidden h-full items-stretch lg:flex" aria-label="Main">
-        <router-link v-for="item in primaryLinks" :key="item.href" :to="item.href"
-          class="relative flex items-center px-3 text-sm font-medium transition-colors"
-          :class="isActive(item.href) ? 'text-slate-900' : 'text-slate-600 hover:text-brand-600'">
+      <!-- Main nav (same row) -->
+      <nav class="hidden h-full min-w-0 flex-1 items-stretch gap-1 xl:flex" aria-label="Student navigation">
+        <router-link v-for="item in primaryItems" :key="item.href" :to="item.href"
+          class="group relative inline-flex shrink-0 items-center px-3 text-base font-bold transition-colors"
+          :class="isActive(item.href) ? 'text-brand-700' : 'text-slate-600 hover:text-slate-900'">
           {{ item.name }}
-          <span v-if="isActive(item.href)" class="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-brand-600"></span>
+          <span class="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full transition-colors" :class="isActive(item.href) ? 'bg-brand-600' : 'bg-transparent group-hover:bg-slate-200'"></span>
         </router-link>
-      </nav>
 
-      <!-- Search -->
-      <form class="relative hidden min-w-0 flex-1 md:block" role="search" @submit.prevent="handleSearch">
-        <SearchIcon class="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-500" />
-        <input v-model="searchQuery" type="search" :placeholder="km ? 'ស្វែងរកអ្វីៗ...' : 'Search for anything'" aria-label="Search courses"
-          class="h-12 w-full rounded-full border border-slate-300 bg-slate-50 pl-11 pr-4 text-sm text-slate-900 placeholder-slate-500 transition-all focus:border-slate-900 focus:bg-white focus:outline-none" />
-      </form>
-      <div class="flex-1 md:hidden"></div>
+        <div class="relative flex" ref="moreRef">
+          <button type="button" @click="moreOpen = !moreOpen" :aria-expanded="moreOpen"
+            class="group relative inline-flex items-center gap-1 px-3 text-base font-bold transition-colors"
+            :class="moreActive ? 'text-brand-700' : 'text-slate-600 hover:text-slate-900'">
+            {{ km ? 'ផ្សេងៗ' : 'More' }}
+            <ChevronDownIcon class="h-4 w-4 transition-transform" :class="moreOpen ? 'rotate-180' : ''" />
+            <span class="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full transition-colors" :class="moreActive ? 'bg-brand-600' : 'bg-transparent group-hover:bg-slate-200'"></span>
+          </button>
+          <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0 -translate-y-1">
+            <div v-if="moreOpen" class="absolute left-0 top-full z-50 mt-1 w-56 rounded-lg border border-slate-200 bg-white py-1.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
+              <router-link v-for="item in moreItems" :key="item.href" :to="item.href" @click="moreOpen = false"
+                class="block px-4 py-2.5 text-base transition-colors hover:bg-slate-50"
+                :class="isActive(item.href) ? 'font-semibold text-brand-700' : 'text-slate-700'">
+                {{ item.name }}
+              </router-link>
+            </div>
+          </Transition>
+        </div>
+      </nav>
+      <div class="flex-1 xl:hidden"></div>
 
       <!-- Right icons -->
-      <div class="flex items-center gap-1">
+      <div class="flex shrink-0 items-center gap-0.5 sm:gap-1">
+        <div class="relative" ref="searchRef">
+          <button type="button" @click="openSearch" :aria-expanded="showSearch" :aria-label="km ? 'ស្វែងរក' : 'Search'" :title="km ? 'ស្វែងរក' : 'Search'"
+            class="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600" :class="showSearch ? 'bg-slate-100 text-brand-600' : ''">
+            <SearchIcon class="h-5 w-5" />
+          </button>
+          <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0 -translate-y-1">
+            <form v-if="showSearch" role="search" @submit.prevent="handleSearch"
+              class="absolute right-0 top-full z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-lg border border-slate-200 bg-white p-2 shadow-[0_8px_24px_rgba(15,23,42,0.16)]">
+              <div class="relative">
+                <SearchIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <input ref="searchInput" v-model="searchQuery" type="search" :placeholder="km ? 'ស្វែងរកវគ្គសិក្សា...' : 'Search courses'" aria-label="Search courses" @keydown.esc="showSearch = false"
+                  class="h-10 w-full rounded-md border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-500 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/15" />
+              </div>
+            </form>
+          </Transition>
+        </div>
+
         <LanguageSwitcher />
 
         <button @click="ui.toggleTheme()" :aria-label="ui.isDark ? 'Switch to light mode' : 'Switch to dark mode'" :title="ui.isDark ? 'Light mode' : 'Dark mode'"
-          class="group relative h-10 w-10 overflow-hidden rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand-600">
+          class="group relative h-10 w-10 overflow-hidden rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600">
           <SunIcon class="absolute inset-0 m-auto h-5 w-5 transition-all duration-500" :class="ui.isDark ? 'scale-100 opacity-100 text-amber-400' : 'rotate-90 scale-0 opacity-0'" />
           <MoonIcon class="absolute inset-0 m-auto h-5 w-5 transition-all duration-500" :class="ui.isDark ? '-rotate-90 scale-0 opacity-0' : 'scale-100 opacity-100'" />
         </button>
@@ -43,7 +72,7 @@
         <div class="relative" ref="notifMenuRef">
           <button @click="toggleNotifications" :title="km ? 'ការជូនដំណឹង' : 'Notifications'"
             :aria-label="`Notifications${badgeCount ? `, ${badgeCount} new` : ''}`" :aria-expanded="showNotifications"
-            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand-600">
+            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600">
             <BellIcon class="h-5 w-5" />
             <span v-if="badgeCount" class="absolute right-1 top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white"
               :class="notifications.unread || summary.overdueCount ? 'bg-rose-500' : 'bg-brand-600'">{{ badgeCount > 9 ? '9+' : badgeCount }}</span>
@@ -105,10 +134,12 @@
           </Transition>
         </div>
 
+        <span class="mx-2 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
+
         <!-- Avatar menu -->
-        <div class="relative ml-1" ref="userMenuRef">
+        <div class="relative" ref="userMenuRef">
           <button @click="showUserMenu = !showUserMenu" type="button" aria-haspopup="true" :aria-expanded="showUserMenu" aria-label="Account menu"
-            class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-sm font-bold text-white ring-offset-2 transition hover:ring-2 hover:ring-brand-500"
+            class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-900 text-sm font-bold text-white ring-offset-2 transition hover:ring-2 hover:ring-brand-500"
             :class="showUserMenu ? 'ring-2 ring-brand-500' : ''">
             <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="h-full w-full object-cover">
             <span v-else>{{ userInitial }}</span>
@@ -117,7 +148,7 @@
           <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 -translate-y-1" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0 -translate-y-1">
             <div v-if="showUserMenu" class="absolute right-0 top-full z-50 mt-2 w-72 rounded-lg border border-slate-200 bg-white text-slate-800 shadow-[0_8px_24px_rgba(15,23,42,0.16)]">
               <router-link to="/student/profile" @click="showUserMenu = false" class="group flex items-center gap-3 border-b border-slate-200 p-4">
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-lg font-bold text-white">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-900 text-lg font-bold text-white">
                   <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="h-full w-full object-cover">
                   <span v-else>{{ userInitial }}</span>
                 </span>
@@ -130,13 +161,13 @@
               <div class="py-2 text-sm">
                 <router-link v-for="item in items" :key="item.href" :to="item.href" @click="showUserMenu = false"
                   class="flex items-center gap-3 px-4 py-2 text-slate-700 transition-colors hover:bg-slate-50 hover:text-brand-600"
-                  :class="{ 'lg:hidden': item.primary }">
+                  :class="{ 'xl:hidden': item.primary }">
                   <component :is="item.icon" class="h-4 w-4 text-slate-400" /> {{ item.name }}
                 </router-link>
               </div>
 
               <div class="border-t border-slate-200 py-2">
-                <button type="button" @click="handleLogout" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-600">
+                <button type="button" @click="askLogout" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-600">
                   <LogOutIcon class="h-4 w-4" /> {{ langStore.t('signOut') }}
                 </button>
               </div>
@@ -145,20 +176,22 @@
         </div>
       </div>
     </div>
+    <LogoutConfirm :open="confirmLogout" :busy="loggingOut" @confirm="handleLogout" @cancel="confirmLogout = false" />
   </header>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useLangStore } from '@/stores/lang'
 import { useSummaryStore } from '@/stores/summary'
 import { useUiStore } from '@/stores/ui'
 import { useNotificationStore } from '@/stores/notifications'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
+import LogoutConfirm from '@/components/common/LogoutConfirm.vue'
 import { useStudentNav } from './studentNav'
-import { MenuIcon, SearchIcon, BellIcon, LogOutIcon, SunIcon, MoonIcon } from 'lucide-vue-next'
+import { MenuIcon, SearchIcon, ChevronDownIcon, BellIcon, LogOutIcon, SunIcon, MoonIcon } from 'lucide-vue-next'
 
 defineEmits(['toggle-mobile'])
 
@@ -170,8 +203,23 @@ const ui = useUiStore()
 const notifications = useNotificationStore()
 const bellTab = ref('news')
 const badgeCount = computed(() => notifications.unread + summary.overdueCount)
-const { items, isActive, km } = useStudentNav()
-const primaryLinks = computed(() => items.value.filter(i => i.primary))
+const { items, km, isActive } = useStudentNav()
+// Main links sit in the header; the rest go under "More". Notifications and
+// Settings are left out because the bell and the avatar menu already open them.
+const primaryItems = computed(() => items.value.filter(i => i.primary))
+const moreItems = computed(() => items.value.filter(i => !i.primary && !['/student/notifications', '/student/profile'].includes(i.href)))
+const moreActive = computed(() => moreItems.value.some(i => isActive(i.href)))
+const moreOpen = ref(false)
+const moreRef = ref(null)
+const showSearch = ref(false)
+const searchRef = ref(null)
+const searchInput = ref(null)
+const openSearch = async () => {
+  showSearch.value = !showSearch.value
+  if (showSearch.value) { await nextTick(); searchInput.value?.focus() }
+}
+const route = useRoute()
+watch(() => route.fullPath, () => { moreOpen.value = false; showSearch.value = false })
 
 const searchQuery = ref('')
 const showNotifications = ref(false)
@@ -194,19 +242,29 @@ const openNotification = async n => {
 
 const handleSearch = () => {
   const q = searchQuery.value.trim()
-  if (q) router.push({ path: '/courses', query: { q } })
+  if (q) { showSearch.value = false; router.push({ path: '/courses', query: { q } }) }
 }
 
+const confirmLogout = ref(false)
+const loggingOut = ref(false)
+const askLogout = () => { showUserMenu.value = false; confirmLogout.value = true }
 const handleLogout = async () => {
-  showUserMenu.value = false
-  notifications.reset()
-  await authStore.logout()
-  router.push('/login')
+  loggingOut.value = true
+  try {
+    notifications.reset()
+    await authStore.logout()
+    router.push('/login')
+  } finally {
+    loggingOut.value = false
+    confirmLogout.value = false
+  }
 }
 
 const handleClickOutside = e => {
   if (userMenuRef.value && !userMenuRef.value.contains(e.target)) showUserMenu.value = false
   if (notifMenuRef.value && !notifMenuRef.value.contains(e.target)) showNotifications.value = false
+  if (moreRef.value && !moreRef.value.contains(e.target)) moreOpen.value = false
+  if (searchRef.value && !searchRef.value.contains(e.target)) showSearch.value = false
 }
 
 onMounted(() => { document.addEventListener('click', handleClickOutside); summary.load(); notifications.startPolling() })

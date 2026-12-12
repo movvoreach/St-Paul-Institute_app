@@ -9,6 +9,7 @@ const systemDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').mat
 export const useUiStore = defineStore('ui', {
   state: () => ({
     theme: read('spi-theme', 'light'),
+    sidebarCollapsed: read('spi-sidebar-collapsed', 'false') === 'true',
     focusMode: false, // lesson player: hide app sidebar + header
   }),
   getters: {
@@ -26,6 +27,10 @@ export const useUiStore = defineStore('ui', {
       this.applyTheme()
     },
     toggleTheme() { this.setTheme(this.isDark ? 'light' : 'dark') },
+    toggleSidebar() {
+      this.sidebarCollapsed = !this.sidebarCollapsed
+      write('spi-sidebar-collapsed', String(this.sidebarCollapsed))
+    },
     setFocus(value) { this.focusMode = value },
   },
 })

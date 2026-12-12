@@ -1,21 +1,20 @@
 <template>
-  <div class="portal flex h-screen flex-col overflow-hidden bg-white font-sans text-slate-800 selection:bg-brand-500/20 selection:text-brand-700">
+  <div class="portal flex h-screen overflow-hidden bg-[#f5f7fa] font-sans text-slate-800 selection:bg-brand-500/20 selection:text-brand-700">
     <!-- Mobile drawer -->
     <MobileMenu :isOpen="mobileMenuOpen" @close="mobileMenuOpen = false" />
 
-    <!-- Marketplace-style top navigation -->
-    <Transition name="slide-y"><TopHeader v-if="!ui.focusMode" @toggle-mobile="mobileMenuOpen = true" /></Transition>
-
-    <!-- Main content -->
-    <main ref="mainRef" class="relative flex-1 overflow-y-auto scroll-smooth bg-slate-50 focus:outline-none">
-      <div class="mx-auto px-4 py-8 sm:px-6 lg:px-8" :class="ui.focusMode ? 'max-w-[1600px]' : 'max-w-[1340px]'">
-        <router-view v-slot="{ Component, route }">
-          <Transition name="page" mode="out-in">
-            <component :is="Component" :key="route.path" />
-          </Transition>
-        </router-view>
-      </div>
-    </main>
+    <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <Transition name="slide-y"><TopHeader v-if="!ui.focusMode" @toggle-mobile="mobileMenuOpen = true" /></Transition>
+      <main ref="mainRef" class="relative flex-1 overflow-y-auto scroll-smooth bg-[#f5f7fa] focus:outline-none">
+        <div class="w-full px-4 py-6 sm:px-6 sm:py-8 xl:px-10">
+          <router-view v-slot="{ Component, route }">
+            <Transition name="page" mode="out-in">
+              <component :is="Component" :key="route.path" />
+            </Transition>
+          </router-view>
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
@@ -31,6 +30,7 @@ onMounted(() => useAuthStore().refreshUser())
 
 const mobileMenuOpen = ref(false)
 const ui = useUiStore()
+
 
 // The portal scrolls inside <main>, not the window, so reset it on page change.
 const route = useRoute()

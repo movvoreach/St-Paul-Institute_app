@@ -1,14 +1,14 @@
 <template>
   <div class="text-slate-800">
     <!-- Dark course bar -->
-    <section class="mb-6 rounded-xl bg-slate-900 px-4 text-white shadow-sm sm:px-5">
+    <section class="mb-6 overflow-hidden rounded-2xl border border-[#14275f] bg-[#0c1e5b] px-4 text-white shadow-[0_12px_30px_-22px_rgba(12,30,91,.65)] sm:px-5">
       <div class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <router-link :to="`/student/courses/${courseId}`" class="flex min-w-0 flex-1 items-center gap-3 hover:text-slate-200" :title="activeCourseTitle">
           <ArrowLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
           <span class="truncate text-base font-bold">{{ activeCourseTitle }}</span>
           <span v-if="courseStore.currentCourse?.course_code" class="hidden shrink-0 text-sm text-slate-400 sm:inline">{{ courseStore.currentCourse.course_code }}</span>
         </router-link>
-        <div v-if="activeLesson" class="flex items-center gap-3">
+        <div v-if="activeLesson" class="flex items-center gap-2 sm:gap-3">
           <span class="flex items-center gap-2 text-sm">
             <ProgressRing :value="learningStore.courseProgressPercentage" :size="34" :stroke="3" color="#ffffff" track="rgba(255,255,255,0.25)" label="Course progress">
               <TrophyIcon class="h-3.5 w-3.5" />
@@ -16,7 +16,7 @@
             <span class="hidden sm:inline">{{ learningStore.courseProgressPercentage }}% · {{ currentIndex + 1 }}/{{ allLessons.length }}</span>
           </span>
           <button @click="ui.setFocus(!ui.focusMode)" :aria-pressed="ui.focusMode" title="Focus mode (F)"
-            class="inline-flex items-center gap-1.5 rounded border border-white/40 px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-white/10">
+            class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/25 px-3 py-1.5 text-sm font-semibold transition-colors hover:border-white/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <component :is="ui.focusMode ? Minimize2 : Maximize2" class="h-4 w-4" /> <span class="hidden sm:inline">{{ ui.focusMode ? 'Exit focus' : 'Focus' }}</span>
           </button>
         </div>
@@ -37,7 +37,7 @@
         </div>
 
         <!-- Lesson heading -->
-        <header class="mt-5 flex flex-wrap items-start justify-between gap-4">
+        <header class="mb-5 mt-6 flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0">
             <p class="text-xs font-bold uppercase tracking-wide text-brand-600">{{ activeLesson.module_title || activeLesson.moduleTitle || (km ? 'មេរៀន' : 'Lesson') }}</p>
             <h1 class="mt-1 text-2xl font-bold leading-tight text-slate-900">{{ activeLesson.title }}</h1>
@@ -57,7 +57,9 @@
         <LessonNavigation :completionRequired="false" :hasPrevious="hasPrevious" :hasNext="hasNext" :isCompleted="isCurrentCompleted"
           :isSaving="learningStore.isCompleting" @previous="goToPrevious" @next="goToNext" @complete="toggleComplete" />
 
-        <LessonContent :lesson="activeLesson" class="mt-6" />
+        <div class="mt-6 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.025),0_12px_28px_-24px_rgba(15,23,42,.3)] sm:p-6">
+          <LessonContent :lesson="activeLesson" />
+        </div>
 
         <p class="mt-6 hidden text-[11px] text-slate-400 sm:block">Shortcuts: <kbd class="kbd">N</kbd> next · <kbd class="kbd">P</kbd> previous · <kbd class="kbd">M</kbd> mark complete · <kbd class="kbd">F</kbd> focus mode</p>
       </article>
@@ -101,7 +103,7 @@ const TYPE_LABELS = {
 const typeLabel = computed(() => (TYPE_LABELS[activeLesson.value?.content_type] || TYPE_LABELS.lesson)[km.value ? 0 : 1])
 const lessonVideoUrl = computed(() => activeLesson.value?.content_type === 'file' ? '' : (activeLesson.value?.videoUrl || activeLesson.value?.video_url || '') )
 const completedList = computed(() => learningStore.completedLessons)
-const allLessons = computed(() => learningStore.lessons.map(lesson => ({ ...lesson, isCompleted: completedList.value.includes(lesson.id), isLocked: false })))
+const allLessons = computed(() => learningStore.lessons.map(lesson => ({ ...lesson, isCompleted: completedList.value.includes(lesson.id), isLocked: Boolean(lesson.isLocked) })))
 const currentIndex = computed(() => allLessons.value.findIndex(lesson => String(lesson.id) === String(route.params.lessonId)))
 const hasPrevious = computed(() => currentIndex.value > 0)
 const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < allLessons.value.length - 1)

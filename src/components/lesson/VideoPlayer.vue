@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <div class="aspect-video overflow-hidden rounded-lg bg-black">
+    <div class="aspect-video overflow-hidden rounded-2xl bg-black shadow-[0_12px_32px_-20px_rgba(15,23,42,.55)] ring-1 ring-black/5">
       <iframe v-if="source.type === 'embed'" :key="source.url" :src="source.url"
         :title="title" class="h-full w-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>

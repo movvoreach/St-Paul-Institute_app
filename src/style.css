@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Kantumruy Pro', 'Plus Jakarta Sans', 'Inter', 'Battambang', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Battambang', 'Siemreap', sans-serif;
   --font-mono: 'Fira Code', monospace;
   
   --color-primary-50: #eff6ff;
@@ -15,6 +15,8 @@
   --color-brand-50: #eef7fc;
   --color-brand-100: #d6ecf8;
   --color-brand-200: #a9d6ef;
+  --color-brand-300: #6fbbe4;
+  --color-brand-400: #3a9fd6;
   --color-brand-500: #1584c4;
   --color-brand-600: #0568a0;
   --color-brand-700: #045280;
@@ -36,9 +38,11 @@
   }
 
   body {
-    background-color: #f8fafc;
+    background-color: #f5f7fa;
     color: #0f172a;
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
     overflow-x: hidden;
   }
@@ -63,8 +67,9 @@
 @layer utilities {
   .glass-card {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+    border: 1px solid #e7ebf0;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -16px rgba(15, 23, 42, 0.18);
   }
 
   .glass-card-hover {
@@ -78,20 +83,22 @@
 
   .glass-panel {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e7ebf0;
+    border-radius: 1rem;
   }
 
   .glass-input {
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #d8dee8;
+    border-radius: 0.75rem;
     color: #0f172a;
     transition: all 0.2s ease;
   }
   /* Interactive card: small lift + brand border, same on keyboard focus. */
   .card {
     background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.5rem;
+    border: 1px solid #e6eaf0;
+    border-radius: 1rem;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   .card-hover {
@@ -99,12 +106,12 @@
   }
   .card-hover:hover,
   .card-hover:focus-visible {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--color-brand-600) 35%, white);
-    box-shadow: 0 14px 30px -10px rgba(5, 104, 160, 0.25);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--color-brand-600) 30%, white);
+    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.25);
     outline: none;
   }
-  .card-hover:focus-visible { box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.35), 0 14px 30px -10px rgba(5, 104, 160, 0.25); }
+  .card-hover:focus-visible { box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.35), 0 12px 28px -16px rgba(15, 23, 42, 0.25); }
 
   .skeleton {
     border-radius: 0.6rem;

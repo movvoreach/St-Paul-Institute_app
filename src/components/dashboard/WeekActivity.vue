@@ -8,7 +8,7 @@
         </span>
         <div class="relative w-full max-w-10 flex-1">
           <div class="absolute inset-x-0 bottom-0 rounded-lg transition-all duration-700 ease-out group-hover:brightness-110"
-            :class="d.isToday ? 'bg-gradient-to-t from-brand-600 to-sky-400 shadow-[0_8px_18px_-8px_rgba(5,104,160,0.8)]' : d.count ? 'bg-gradient-to-t from-brand-200 to-brand-100 group-hover:from-brand-500 group-hover:to-sky-300' : 'bg-slate-100'"
+            :class="d.isToday ? 'bg-brand-600' : d.count ? 'bg-brand-200 group-hover:bg-brand-400' : 'bg-slate-100'"
             :style="{ height: mounted ? `${Math.max(d.count ? 10 : 4, d.count / max * 100)}%` : '4%', transitionDelay: `${i * 60}ms` }"></div>
         </div>
         <span class="text-[11px] font-semibold" :class="d.isToday ? 'text-brand-600' : 'text-slate-400'">{{ d.label }}</span>

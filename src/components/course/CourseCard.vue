@@ -1,11 +1,11 @@
 <template>
   <article
-    class="group flex h-full cursor-pointer flex-col rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-4"
-    tabindex="0" role="link" :aria-label="title"
+    class="card card-hover group flex h-full cursor-pointer flex-col overflow-hidden"
+    tabindex="0" role="link" :aria-label="title" @keyup.space.prevent="$emit('click')"
     @click="$emit('click')" @keyup.enter="$emit('click')"
   >
     <!-- Thumbnail (16:9) -->
-    <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
+    <div class="relative aspect-video w-full overflow-hidden bg-slate-900">
       <img :src="imageSrc" @error="hasImageError = true" loading="lazy" alt=""
         class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] group-hover:brightness-75" />
 
@@ -19,7 +19,7 @@
     </div>
 
     <!-- Body -->
-    <div class="flex flex-1 flex-col pt-3">
+    <div class="flex flex-1 flex-col px-4 pb-4 pt-3">
       <h3 class="line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 group-hover:text-brand-700">{{ title }}</h3>
       <p v-if="instructor" class="mt-1 truncate text-xs text-slate-500">{{ instructor }}</p>
 
@@ -36,8 +36,8 @@
 
       <!-- Progress -->
       <div v-if="showProgress" class="mt-auto pt-3">
-        <div class="h-1 w-full overflow-hidden bg-slate-200" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress">
-          <div class="h-full transition-all duration-700" :class="progress >= 100 ? 'bg-emerald-600' : 'bg-brand-600'" :style="{ width: `${progress}%` }"></div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress">
+          <div class="h-full rounded-full transition-all duration-700" :class="progress >= 100 ? 'bg-emerald-600' : 'bg-brand-600'" :style="{ width: `${progress}%` }"></div>
         </div>
         <div class="mt-1.5 flex items-center justify-between text-xs">
           <span class="text-slate-500">{{ progress > 0 ? `${progress}% ${km ? 'បានបញ្ចប់' : 'complete'}` : (km ? 'មិនទាន់ចាប់ផ្តើម' : 'Not started') }}</span>

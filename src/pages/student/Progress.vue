@@ -31,18 +31,18 @@
       </section>
 
       <!-- Streak -->
-      <section class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 p-6 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1">
-        <span class="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125"></span>
-        <FlameIcon class="h-8 w-8 transition-transform group-hover:scale-110 group-hover:-rotate-12" />
+      <section class="group relative overflow-hidden rounded-2xl bg-brand-900 p-6 text-white">
+        <span class="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-white/10"></span>
+        <FlameIcon class="h-8 w-8 text-amber-400" />
         <p class="mt-3 text-4xl font-black tabular-nums">{{ summary.data?.streak_days ?? '—' }}</p>
         <p class="text-sm font-semibold">{{ km ? 'ថ្ងៃសិក្សាជាប់គ្នា' : 'day learning streak' }}</p>
         <p class="mt-1 text-xs text-white/80">{{ (summary.data?.streak_days || 0) > 0 ? (km ? 'ធ្វើបានល្អ! បន្តទៀត' : 'Keep it going tomorrow!') : (km ? 'រៀនថ្ងៃនេះដើម្បីចាប់ផ្តើម' : 'Learn today to start one.') }}</p>
       </section>
 
       <!-- Quiz average -->
-      <section class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-500 to-brand-700 p-6 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1">
-        <span class="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125"></span>
-        <TargetIcon class="h-8 w-8 transition-transform group-hover:scale-110 group-hover:rotate-12" />
+      <section class="group relative overflow-hidden rounded-2xl bg-brand-600 p-6 text-white">
+        <span class="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-white/10"></span>
+        <TargetIcon class="h-8 w-8" />
         <p class="mt-3 text-4xl font-black tabular-nums">{{ summary.data?.quizzes?.average_percent ?? '—' }}<span v-if="summary.data?.quizzes?.average_percent != null" class="text-xl">%</span></p>
         <p class="text-sm font-semibold">{{ km ? 'មធ្យមភាគតេស្ត' : 'quiz average' }}</p>
         <p class="mt-1 text-xs text-white/80">{{ summary.data?.quizzes?.completed || 0 }} / {{ summary.data?.quizzes?.total || 0 }} {{ km ? 'តេស្តបានធ្វើ' : 'quizzes taken' }}</p>
@@ -121,10 +121,10 @@ const km = computed(() => useLangStore().isKhmer)
 
 const overall = computed(() => student.totalLessons ? Math.round(student.completedLessons / student.totalLessons * 100) : 0)
 const metrics = computed(() => [
-  { label: km.value ? 'វគ្គកំពុងរៀន' : 'Courses enrolled', value: student.courses.length, icon: BookOpenIcon, tone: 'bg-blue-50 text-blue-600' },
-  { label: km.value ? 'មេរៀនបានបញ្ចប់' : 'Lessons completed', value: student.completedLessons, icon: CheckCircle2Icon, tone: 'bg-emerald-50 text-emerald-600' },
-  { label: km.value ? 'ម៉ោងសិក្សា' : 'Hours learned', value: student.completedHours, icon: ClockIcon, tone: 'bg-violet-50 text-violet-600' },
-  { label: km.value ? 'វគ្គបានបញ្ចប់' : 'Courses completed', value: student.completedCourses.length, icon: TrophyIcon, tone: 'bg-amber-50 text-amber-600' },
+  { label: km.value ? 'វគ្គកំពុងរៀន' : 'Courses enrolled', value: student.courses.length, icon: BookOpenIcon, tone: 'bg-brand-50 text-brand-600' },
+  { label: km.value ? 'មេរៀនបានបញ្ចប់' : 'Lessons completed', value: student.completedLessons, icon: CheckCircle2Icon, tone: 'bg-brand-50 text-brand-600' },
+  { label: km.value ? 'ម៉ោងសិក្សា' : 'Hours learned', value: student.completedHours, icon: ClockIcon, tone: 'bg-brand-50 text-brand-600' },
+  { label: km.value ? 'វគ្គបានបញ្ចប់' : 'Courses completed', value: student.completedCourses.length, icon: TrophyIcon, tone: 'bg-brand-50 text-brand-600' },
 ])
 const hwItems = computed(() => {
   const h = summary.data?.homework || {}

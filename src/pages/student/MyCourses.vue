@@ -1,15 +1,17 @@
 <template>
   <div class="text-slate-800">
-    <!-- Dark title band with underline tabs -->
-    <section class="-mx-4 -mt-8 mb-8 bg-slate-900 px-4 pt-10 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-      <div class="mx-auto max-w-[1340px]">
-        <h1 :class="km ? '' : 'font-serif'" class="text-3xl font-bold tracking-tight sm:text-4xl">{{ km ? 'ការសិក្សារបស់ខ្ញុំ' : 'My learning' }}</h1>
+    <!-- Brand title band with underline tabs. Negative margins match the layout's
+         padding (px-4 / sm:px-6 / xl:px-10, py-6 / sm:py-8) so it runs edge to edge. -->
+    <section class="relative -mx-4 -mt-6 mb-8 overflow-hidden bg-brand-900 px-4 pt-10 text-white sm:-mx-6 sm:-mt-8 sm:px-6 xl:-mx-10 xl:px-10">
+      <span class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true"></span>
+      <div class="relative">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ km ? 'ការសិក្សារបស់ខ្ញុំ' : 'My learning' }}</h1>
         <div class="mt-8 flex gap-6 overflow-x-auto" role="tablist">
           <button v-for="tab in tabs" :key="tab.key" role="tab" :aria-selected="currentTab === tab.key" @click="currentTab = tab.key"
             class="relative shrink-0 pb-3 text-sm font-bold transition-colors"
-            :class="currentTab === tab.key ? 'text-white' : 'text-slate-400 hover:text-white'">
+            :class="currentTab === tab.key ? 'text-white' : 'text-brand-200 hover:text-white'">
             {{ tab.label }} <span class="ml-1 font-normal opacity-70">{{ tabCount(tab.key) }}</span>
-            <span v-if="currentTab === tab.key" class="absolute inset-x-0 bottom-0 h-1 bg-white"></span>
+            <span v-if="currentTab === tab.key" class="absolute inset-x-0 bottom-0 h-1 rounded-t-full bg-white"></span>
           </button>
         </div>
       </div>
@@ -22,7 +24,7 @@
         <div class="flex gap-2 pb-1">
           <button v-for="cat in categories" :key="cat" @click="selectedCategory = cat"
             class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors"
-            :class="selectedCategory === cat ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'">
+            :class="selectedCategory === cat ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:text-brand-700'">
             {{ cat === 'All' ? (km ? 'ទាំងអស់' : 'All') : cat }}
           </button>
         </div>
@@ -30,7 +32,7 @@
       <label class="relative w-full sm:w-72">
         <span class="sr-only">Search my courses</span>
         <input v-model="searchQuery" type="search" :placeholder="km ? 'ស្វែងរកវគ្គរបស់ខ្ញុំ' : 'Search my courses'"
-          class="h-11 w-full rounded-lg border border-slate-300 bg-white pl-4 pr-11 text-sm focus:border-slate-900 focus:outline-none" />
+          class="h-11 w-full rounded-lg border border-slate-200 bg-white pl-4 pr-11 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15" />
         <span class="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md bg-brand-600 text-white"><SearchIcon class="h-4 w-4" /></span>
       </label>
     </div>

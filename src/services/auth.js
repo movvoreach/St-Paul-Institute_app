@@ -5,7 +5,7 @@ export const register = (data) => api.post('/register', data)
 export const logout = () => api.post('/logout')
 export const getMe = () => api.get('/me')
 
-// Emails a link to /reset-password?token=…&email=… (mail goes to storage/logs/laravel.log locally).
+// Emails the account a new temporary password; the next sign-in then asks for a new one (/change-password).
 export const forgotPassword = (email) => api.post('/forgot-password', { email })
 export const resetPassword = (data) => api.post('/reset-password', data)
 

@@ -1,5 +1,10 @@
 <template>
   <div class="login-form-wrap">
+    <div class="auth-heading">
+      <h1>ភ្លេចពាក្យសម្ងាត់</h1>
+      <p>បញ្ចូលអ៊ីមែលរបស់អ្នក យើងនឹងផ្ញើពាក្យសម្ងាត់ថ្មីទៅកាន់អ៊ីមែលនោះ (Enter your email and we'll send you a new password)</p>
+    </div>
+
     <form @submit.prevent="handleSubmit" class="login-form" novalidate>
       <label class="login-field" :class="{ 'has-error': error }" for="email">
         <UserRound class="login-field-icon" aria-hidden="true" />
@@ -21,8 +26,8 @@
       <AppAlert v-if="successMsg" type="success" :title="successMsg" />
 
       <button class="login-submit" type="submit" :disabled="isLoading">
-        <span>{{ isLoading ? 'កំពុងផ្ញើ... (Sending)' : 'ផ្ញើតំណកំណត់ពាក្យសម្ងាត់ (Send reset link)' }}</span>
-        <LogIn class="h-5 w-5" aria-hidden="true" />
+        <span v-if="isLoading" class="login-spinner" aria-hidden="true"></span>
+        <span>{{ isLoading ? 'កំពុងផ្ញើ... (Sending)' : 'ផ្ញើពាក្យសម្ងាត់ថ្មី (Send new password)' }}</span>
       </button>
     </form>
 
@@ -35,7 +40,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { ArrowLeft, UserRound, LogIn } from 'lucide-vue-next'
+import { ArrowLeft, UserRound } from 'lucide-vue-next'
 import AppAlert from '@/components/common/AppAlert.vue'
 import * as authService from '@/services/auth'
 import { apiMessage } from '@/utils/errors'
@@ -68,7 +73,7 @@ const handleSubmit = async () => {
 
   try {
     const response = await authService.forgotPassword(email.value.trim())
-    successMsg.value = response.data.message
+    successMsg.value = 'ប្រសិនបើមានគណនីសម្រាប់អ៊ីមែលនេះ ពាក្យសម្ងាត់ថ្មីត្រូវបានផ្ញើទៅហើយ។ សូមពិនិត្យប្រអប់សំបុត្រ (និង Spam)។ (' + response.data.message + ' Check your inbox and spam folder.)'
   } catch (err) {
     apiError.value = apiMessage(err)
   } finally {

@@ -85,14 +85,14 @@ const heightClass = computed(() => {
 const gradientClass = computed(() => {
   switch (props.variant) {
     case 'blue':
-      return 'bg-gradient-to-r from-blue-500 to-indigo-500'
+      return 'bg-brand-600'
     case 'violet':
-      return 'bg-gradient-to-r from-violet-500 to-purple-500'
+      return 'bg-brand-800'
     case 'emerald':
-      return 'bg-gradient-to-r from-emerald-400 to-teal-500'
+      return 'bg-emerald-600'
     case 'cyan':
     default:
-      return 'bg-gradient-to-r from-brand-600 via-brand-500 to-sky-400'
+      return 'bg-brand-600'
   }
 })
 

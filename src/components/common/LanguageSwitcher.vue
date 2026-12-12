@@ -4,17 +4,17 @@
     <button
       type="button"
       @click="isOpen = !isOpen"
-      class="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-all cursor-pointer shadow-xs select-none"
+      class="flex h-10 items-center gap-2 rounded-full px-3 text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600 cursor-pointer select-none" :class="{ 'bg-slate-100': isOpen }"
     >
       <!-- Circular Flag Badge -->
-      <div class="w-5 h-5 rounded-full bg-white shadow-xs flex items-center justify-center text-xs overflow-hidden border border-slate-200">
+      <div class="w-6 h-6 rounded-full bg-brand-50 flex items-center justify-center text-[10px] font-bold text-brand-700 overflow-hidden">
         <span>{{ currentLangObj.flag }}</span>
       </div>
-      <span class="text-xs font-bold text-slate-700 tracking-wide font-sans">
+      <span class="text-sm font-bold">
         {{ currentLangObj.label }}
       </span>
       <ChevronDownIcon 
-        class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" 
+        class="w-4 h-4 text-slate-400 transition-transform duration-200" 
         :class="{ 'rotate-180': isOpen }" 
       />
     </button>
@@ -39,11 +39,11 @@
           @click="selectLang(lang.code)"
           class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
           :class="langStore.currentLang === lang.code 
-            ? 'bg-blue-50 text-[#0568a0] font-bold' 
+            ? 'bg-brand-50 text-brand-700 font-bold' 
             : 'text-slate-700 hover:bg-slate-100'"
         >
           <div class="flex items-center gap-2">
-            <div class="w-5 h-5 rounded-full bg-white shadow-xs flex items-center justify-center text-xs overflow-hidden border border-slate-200">
+            <div class="w-6 h-6 rounded-full bg-brand-50 flex items-center justify-center text-[10px] font-bold text-brand-700 overflow-hidden">
               <span>{{ lang.flag }}</span>
             </div>
             <span>{{ lang.label }}</span>

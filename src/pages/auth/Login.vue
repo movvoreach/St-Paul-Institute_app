@@ -1,64 +1,95 @@
 <template>
   <div class="login-form-wrap">
+    <div class="auth-heading">
+      <h1>ចូលប្រព័ន្ធ</h1>
+      <p>សូមចូលដោយប្រើគណនីសិស្សរបស់អ្នក (Sign in with your student account)</p>
+    </div>
+
     <form @submit.prevent="handleSubmit" class="login-form" novalidate>
-      <label class="login-field" :class="{ 'has-error': errors.email }" for="email">
-        <UserRound class="login-field-icon" aria-hidden="true" />
-        <span class="login-field-divider" aria-hidden="true"></span>
-        <input
-          id="email"
-          v-model="form.email"
-          type="email"
-          placeholder="អ៊ីមែល (Email)"
-          autocomplete="email"
-          autofocus
-          required
-          :aria-invalid="!!errors.email"
-        />
-      </label>
-      <p v-if="errors.email" class="login-field-error">{{ errors.email }}</p>
+      <div>
+        <label class="login-label" for="email">អ៊ីមែល (Email)</label>
+        <div class="login-field" :class="{ 'has-error': errors.email }">
+          <UserRound class="login-field-icon" aria-hidden="true" />
+          <input
+            id="email"
+            v-model="form.email"
+            type="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+            autofocus
+            required
+            :aria-invalid="!!errors.email"
+            :aria-describedby="errors.email ? 'email-error' : undefined"
+            @input="clearError('email')"
+          />
+        </div>
+        <p v-if="errors.email" id="email-error" class="login-field-error">{{ errors.email }}</p>
+      </div>
 
-      <label class="login-field" :class="{ 'has-error': errors.password }" for="password">
-        <KeyRound class="login-field-icon" aria-hidden="true" />
-        <span class="login-field-divider" aria-hidden="true"></span>
-        <input
-          id="password"
-          v-model="form.password"
-          type="password"
-          placeholder="ពាក្យសម្ងាត់ (Password)"
-          autocomplete="current-password"
-          required
-          :aria-invalid="!!errors.password"
-        />
-      </label>
-      <p v-if="errors.password" class="login-field-error">{{ errors.password }}</p>
+      <div>
+        <label class="login-label" for="password">ពាក្យសម្ងាត់ (Password)</label>
+        <div class="login-field" :class="{ 'has-error': errors.password }">
+          <KeyRound class="login-field-icon" aria-hidden="true" />
+          <input
+            id="password"
+            v-model="form.password"
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+            :aria-invalid="!!errors.password"
+            :aria-describedby="errors.password ? 'password-error' : undefined"
+            @input="clearError('password')"
+          />
+          <button type="button" class="login-field-toggle" @click="showPassword = !showPassword"
+            :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword">
+            <EyeOff v-if="showPassword" class="h-4.5 w-4.5" aria-hidden="true" />
+            <Eye v-else class="h-4.5 w-4.5" aria-hidden="true" />
+          </button>
+        </div>
+        <p v-if="errors.password" id="password-error" class="login-field-error">{{ errors.password }}</p>
+      </div>
 
-      <AppAlert v-if="serverError" type="error" :title="serverError" />
+      <div class="login-row">
+        <label class="login-remember">
+          <input v-model="form.remember" type="checkbox" />
+          ចងចាំខ្ញុំ (Remember me)
+        </label>
+        <router-link to="/forgot-password" class="login-link">ភ្លេចពាក្យសម្ងាត់?</router-link>
+      </div>
+
+      <div v-if="serverError" class="login-alert" role="alert">
+        <AlertCircle class="mt-0.5 h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+        <span>{{ serverError }}</span>
+      </div>
 
       <button class="login-submit" type="submit" :disabled="authStore.isLoading">
+        <span v-if="authStore.isLoading" class="login-spinner" aria-hidden="true"></span>
+        <LogIn v-else class="h-5 w-5" aria-hidden="true" />
         <span>{{ authStore.isLoading ? 'កំពុងចូល... (Signing in)' : 'ចូលប្រព័ន្ធ (Login)' }}</span>
-        <LogIn class="h-5 w-5" aria-hidden="true" />
       </button>
     </form>
-
-    <router-link to="/forgot-password" class="login-forgot">
-      ភ្លេចពាក្យសម្ងាត់ (Forgot password?)
-      <KeyRound class="h-4 w-4" aria-hidden="true" />
-    </router-link>
   </div>
 </template>
 
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { UserRound, KeyRound, LogIn } from 'lucide-vue-next'
+import { UserRound, KeyRound, LogIn, Eye, EyeOff, AlertCircle } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
-import AppAlert from '@/components/common/AppAlert.vue'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const form = reactive({ email: '', password: '', remember: false })
 const errors = reactive({ email: '', password: '' })
+const showPassword = ref(false)
+
+// A failed attempt from earlier (or another page) shouldn't greet the user on arrival,
+// and the message should go away as soon as they start correcting it.
+const clearServerError = () => { authStore.error = null; authStore.fieldErrors = {} }
+const clearError = field => { errors[field] = ''; if (authStore.error) clearServerError() }
+onMounted(clearServerError)
 
 const serverError = computed(() => {
   if (!authStore.error) return ''

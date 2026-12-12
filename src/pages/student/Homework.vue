@@ -42,7 +42,7 @@
           </div>
           <div>
             <label for="hw-file" class="block text-sm font-medium text-slate-700">Attach a file <span class="font-normal text-slate-400">(optional, max 50 MB)</span></label>
-            <input id="hw-file" ref="fileInput" type="file" @change="onFile" class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#0568a0] hover:file:bg-blue-100" />
+            <input id="hw-file" ref="fileInput" type="file" @change="onFile" class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100" />
           </div>
           <p v-if="pastDue" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">The due date has passed, so {{ mine ? 'updating your submission' : 'submitting now' }} will mark it as <strong>late</strong>.</p>
           <p v-if="error" role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ error }}</p>

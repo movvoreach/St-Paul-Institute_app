@@ -4,7 +4,7 @@
 
     <!-- Photo -->
     <section class="flex flex-wrap items-center gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-      <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-blue-100 bg-blue-50 text-2xl font-black text-[#0568a0]">
+      <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand-100 bg-brand-50 text-2xl font-black text-brand-700">
         <img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="Your profile photo" class="h-full w-full object-cover" />
         <span v-else>{{ initials }}</span>
       </div>

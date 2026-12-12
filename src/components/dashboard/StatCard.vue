@@ -33,7 +33,7 @@ const props = defineProps({
 const tones = {
   brand: { icon: 'bg-brand-50 text-brand-600 ring-brand-100', glow: 'bg-brand-200' },
   cyan: { icon: 'bg-brand-50 text-brand-600 ring-brand-100', glow: 'bg-brand-200' },
-  blue: { icon: 'bg-blue-50 text-blue-600 ring-blue-100', glow: 'bg-blue-200' },
+  blue: { icon: 'bg-brand-50 text-brand-600 ring-brand-100', glow: 'bg-brand-200' },
   violet: { icon: 'bg-violet-50 text-violet-600 ring-violet-100', glow: 'bg-violet-200' },
   emerald: { icon: 'bg-emerald-50 text-emerald-600 ring-emerald-100', glow: 'bg-emerald-200' },
   amber: { icon: 'bg-amber-50 text-amber-600 ring-amber-100', glow: 'bg-amber-200' },
