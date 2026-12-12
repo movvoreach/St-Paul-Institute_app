@@ -4,22 +4,16 @@ import { getToken } from '@/utils/auth'
 const routes = [
   {
     path: '/',
-    component: () => import('@/layouts/PublicLayout.vue'),
-    children: [
-      { path: '', name: 'Home', component: () => import('@/pages/public/Home.vue') },
-      { path: 'courses', name: 'PublicCourses', component: () => import('@/pages/public/Courses.vue') },
-      { path: 'courses/:id', name: 'PublicCourseDetail', component: () => import('@/pages/public/CourseDetail.vue') },
-      { path: 'course/:id', redirect: to => `/courses/${to.params.id}` }
-    ]
-  },
-  {
-    path: '/',
     component: () => import('@/layouts/AuthLayout.vue'),
     children: [
+      { path: '', name: 'Home', redirect: () => getToken() ? '/student/dashboard' : '/login' },
       { path: 'login', name: 'Login', component: () => import('@/pages/auth/Login.vue'), meta: { guestOnly: true } },
-      { path: 'register', name: 'Register', component: () => import('@/pages/auth/Register.vue'), meta: { guestOnly: true } },
+      { path: 'register', redirect: '/login' },
       { path: 'forgot-password', name: 'ForgotPassword', component: () => import('@/pages/auth/ForgotPassword.vue'), meta: { guestOnly: true } },
-      { path: 'reset-password', name: 'ResetPassword', component: () => import('@/pages/auth/ResetPassword.vue'), meta: { guestOnly: true } }
+      { path: 'reset-password', name: 'ResetPassword', component: () => import('@/pages/auth/ResetPassword.vue'), meta: { guestOnly: true } },
+      { path: 'courses', redirect: to => getToken() ? '/student/courses' : { name: 'Login', query: { redirect: to.fullPath } } },
+      { path: 'courses/:id', redirect: to => getToken() ? `/student/courses/${to.params.id}` : { name: 'Login', query: { redirect: to.fullPath } } },
+      { path: 'course/:id', redirect: to => getToken() ? `/student/courses/${to.params.id}` : { name: 'Login', query: { redirect: to.fullPath } } },
     ]
   },
   {

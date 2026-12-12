@@ -1,46 +1,41 @@
 <template>
-  <div class="w-full">
-    <div class="mb-10">
-      <h2 class="text-3xl font-bold text-slate-900 mb-2 font-sans tracking-tight">Forgot Password?</h2>
-      <p class="text-slate-500">No worries, we'll send you reset instructions.</p>
-    </div>
+  <div class="login-form-wrap">
+    <form @submit.prevent="handleSubmit" class="login-form" novalidate>
+      <label class="login-field" :class="{ 'has-error': error }" for="email">
+        <UserRound class="login-field-icon" aria-hidden="true" />
+        <span class="login-field-divider" aria-hidden="true"></span>
+        <input
+          id="email"
+          v-model="email"
+          type="email"
+          placeholder="អ៊ីមែល (Email)"
+          autocomplete="email"
+          autofocus
+          required
+          :aria-invalid="!!error"
+        />
+      </label>
+      <p v-if="error" class="login-field-error">{{ error }}</p>
 
-    <form @submit.prevent="handleSubmit" class="space-y-6">
-      <AppInput
-        id="email"
-        label="Email"
-        v-model="email"
-        type="email"
-        placeholder="you@example.com"
-        :error="error"
-        required
-      />
+      <AppAlert v-if="apiError" type="error" :title="apiError" />
+      <AppAlert v-if="successMsg" type="success" :title="successMsg" />
 
-      <AppAlert v-if="apiError" type="error" :title="apiError" class="mb-6" />
-      <AppAlert v-if="successMsg" type="success" :title="successMsg" class="mb-6" />
-
-      <AppButton
-        type="submit"
-        fullWidth
-        :loading="isLoading"
-      >
-        Reset Password
-      </AppButton>
+      <button class="login-submit" type="submit" :disabled="isLoading">
+        <span>{{ isLoading ? 'កំពុងផ្ញើ... (Sending)' : 'ផ្ញើតំណកំណត់ពាក្យសម្ងាត់ (Send reset link)' }}</span>
+        <LogIn class="h-5 w-5" aria-hidden="true" />
+      </button>
     </form>
 
-    <div class="mt-8 text-center text-sm text-slate-500">
-      <router-link to="/login" class="font-medium text-primary-600 hover:text-primary-500 flex items-center justify-center gap-1">
-        <ArrowLeftIcon class="w-4 h-4" /> Back to log in
-      </router-link>
-    </div>
+    <router-link to="/login" class="login-forgot">
+      <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+      ត្រឡប់ទៅ Login (Back to Login)
+    </router-link>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { ArrowLeftIcon } from 'lucide-vue-next'
-import AppInput from '@/components/common/AppInput.vue'
-import AppButton from '@/components/common/AppButton.vue'
+import { ArrowLeft, UserRound, LogIn } from 'lucide-vue-next'
 import AppAlert from '@/components/common/AppAlert.vue'
 import * as authService from '@/services/auth'
 import { apiMessage } from '@/utils/errors'
@@ -53,26 +48,27 @@ const isLoading = ref(false)
 
 const validate = () => {
   error.value = ''
-  if (!email.value) {
-    error.value = 'Email is required'
+  if (!email.value.trim()) {
+    error.value = 'សូមបញ្ចូលអ៊ីមែល (Please enter your email)'
     return false
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
-    error.value = 'Invalid email format'
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    error.value = 'ទម្រង់អ៊ីមែលមិនត្រឹមត្រូវ (Invalid email format)'
     return false
   }
   return true
 }
 
 const handleSubmit = async () => {
-  if (!validate()) return
+  if (isLoading.value || !validate()) return
 
   isLoading.value = true
   apiError.value = ''
   successMsg.value = ''
 
   try {
-    const res = await authService.forgotPassword(email.value)
-    successMsg.value = res.data.message
+    const response = await authService.forgotPassword(email.value.trim())
+    successMsg.value = response.data.message
   } catch (err) {
     apiError.value = apiMessage(err)
   } finally {

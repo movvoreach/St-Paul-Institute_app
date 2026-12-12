@@ -1,56 +1,107 @@
 <template>
-  <!-- One shared look for every auth page (login, register, forgot / reset password). -->
-  <div class="min-h-screen flex flex-col bg-[#f5f7fa] font-sans text-slate-800">
-    <header class="w-full max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 sm:px-8 py-6">
-      <router-link to="/" aria-label="St. Paul Institute home">
-        <img src="/images/SPI-logo-landscape.png" alt="St. Paul Institute" class="h-10 sm:h-12 w-auto max-w-[180px] object-contain" />
-      </router-link>
-      <router-link to="/" class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-[#0568a0] transition-colors rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0568a0]">
-        <ArrowLeftIcon class="w-4 h-4" />
-        <span>ទំព័រដើម <span class="hidden sm:inline">/ Back to home</span></span>
+  <div class="university-auth-page">
+    <header class="university-auth-header">
+      <router-link to="/" aria-label="St. Paul Institute login">
+        <img src="/images/SPI-logo-landscape.png" alt="St. Paul Institute" />
       </router-link>
     </header>
 
-    <main class="flex-1 flex items-center justify-center px-5 sm:px-8 py-6 sm:py-10">
-      <div class="w-full max-w-[960px] grid lg:grid-cols-2 overflow-hidden rounded-3xl bg-white border border-slate-200/80 shadow-[0_12px_48px_-20px_rgba(15,23,42,0.18)]">
-        <aside class="hidden lg:flex relative flex-col justify-end bg-[#073d5a] min-h-[580px] p-10 overflow-hidden">
-          <img src="/images/SPI-Campus-no-logo-Crop.png" alt="" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#032b42] via-[#032b42]/45 to-[#032b42]/10"></div>
-          <div class="relative text-white">
-            <div class="inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase text-sky-100 mb-5">
-              <GraduationCapIcon class="w-5 h-5" />
-              វិទ្យាស្ថាន សន្តប៉ូល · St. Paul Institute
-            </div>
-            <h1 class="text-4xl font-semibold leading-tight tracking-tight">{{ copy.title }}</h1>
-            <p class="mt-4 text-sm leading-7 text-slate-200 max-w-xs">{{ copy.text }}</p>
-            <div class="mt-8 pt-6 border-t border-white/20 flex items-center gap-3 text-sm text-sky-100">
-              <BookOpenIcon class="w-5 h-5 shrink-0" />
-              <span>រៀន · អនុវត្ត · រីកចម្រើន — Learn. Practice. Grow.</span>
-            </div>
-          </div>
-        </aside>
-        <section :aria-label="copy.label" class="px-6 py-9 sm:p-10 lg:px-11 lg:py-12 flex items-center">
-          <router-view />
-        </section>
-      </div>
+    <main class="university-auth-main">
+      <section class="university-auth-content" aria-label="University account access">
+        <router-view />
+      </section>
     </main>
-    <footer class="px-5 py-6 text-center text-xs text-slate-400">&copy; {{ new Date().getFullYear() }} St. Paul Institute LMS</footer>
   </div>
 </template>
 
-<script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { ArrowLeftIcon, GraduationCapIcon, BookOpenIcon } from 'lucide-vue-next'
-
-const route = useRoute()
-
-const COPY = {
-  Login: { label: 'Sign in', title: 'Welcome back.', text: 'Pick up where you left off — your courses, lessons, quizzes and certificates are waiting.' },
-  Register: { label: 'Create an account', title: 'Your next chapter starts here.', text: 'Learn at your own pace, build new skills, and keep your coursework in one place.' },
-  ForgotPassword: { label: 'Reset your password', title: 'Locked out?', text: 'It happens. We will send a reset link to your email so you can get back to learning.' },
-  ResetPassword: { label: 'Choose a new password', title: 'Almost there.', text: 'Choose a new password and you will be back in your courses in a moment.' }
+<style>
+.university-auth-page {
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
 }
 
-const copy = computed(() => COPY[route.name] || COPY.Login)
-</script>
+.university-auth-header {
+  height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f8ff;
+}
+
+.university-auth-header a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.university-auth-header img {
+  display: block;
+  width: min(290px, 72vw);
+  height: auto;
+  object-fit: contain;
+}
+
+.university-auth-main {
+  min-height: calc(100vh - 236px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 50px 20px 56px;
+  background: #eeeeee;
+}
+
+.university-auth-content {
+  width: 100%;
+  max-width: 350px;
+}
+
+.login-form-wrap { width: 100%; }
+.login-form { display: flex; flex-direction: column; gap: 19px; }
+.login-field {
+  height: 55px; display: flex; align-items: center; gap: 12px; padding: 0 14px;
+  border: 1px solid #c5c5c5; border-radius: 7px; background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.login-field:focus-within { border-color: #00834d; box-shadow: 0 0 0 3px rgb(0 131 77 / 12%); }
+.login-field.has-error { border-color: #dc2626; }
+.login-field-icon { width: 17px; height: 17px; flex: none; color: #45566b; }
+.login-field-divider { width: 1px; height: 27px; flex: none; background: #d6d6d6; }
+.login-field input {
+  width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
+  color: #1f2937; font: inherit; font-size: 15px;
+}
+.login-field input::placeholder { color: #9ca3af; opacity: 1; }
+.login-field-error { margin: -13px 2px -8px; color: #b91c1c; font-size: 12px; }
+.login-submit {
+  min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 20px; border: 0; border-radius: 7px; background: #008247;
+  box-shadow: 0 3px 5px rgb(0 0 0 / 20%); color: #fff; font: inherit; font-size: 18px;
+  font-weight: 600; cursor: pointer; transition: background 150ms ease, transform 150ms ease;
+}
+.login-submit:hover:not(:disabled) { background: #006e3c; }
+.login-submit:active:not(:disabled) { transform: translateY(1px); }
+.login-submit:disabled { cursor: wait; opacity: .75; }
+.login-forgot {
+  width: fit-content; display: flex; align-items: center; justify-content: center; gap: 9px;
+  margin: 39px auto 0; color: #087c50; font-size: 14px; text-decoration: none;
+}
+.login-forgot:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .university-auth-header {
+    height: 180px;
+  }
+
+  .university-auth-main {
+    min-height: calc(100vh - 180px);
+    padding-top: 42px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-submit { font-size: 16px; }
+  .login-forgot { font-size: 13px; }
+}
+</style>
