@@ -3,8 +3,12 @@ import { getToken, removeToken, removeUser } from '@/utils/auth'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api'
+const trimmedApiBaseUrl = configuredApiBaseUrl.replace(/\/+$/, '')
+const apiBaseUrl = /\/api$/i.test(trimmedApiBaseUrl) ? trimmedApiBaseUrl : `${trimmedApiBaseUrl}/api`
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api',
+  baseURL: apiBaseUrl,
   // Render Free services can take about a minute to wake after idle.
   timeout: 120000,
   headers: {
