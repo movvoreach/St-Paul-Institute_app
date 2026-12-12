@@ -4,8 +4,9 @@ import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
-  timeout: 15000,
+  baseURL: import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api',
+  // Render Free services can take about a minute to wake after idle.
+  timeout: 120000,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',

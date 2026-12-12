@@ -1,6 +1,7 @@
-export function resolveVideoSource(value, base = 'http://localhost') {
+export function resolveVideoSource(value, base = globalThis.location?.origin) {
   try {
-    const url = new URL(value.trim(), base)
+    const source = value.trim()
+    const url = base ? new URL(source, base) : new URL(source)
     if (!['https:', 'http:'].includes(url.protocol)) return { type: 'invalid', url: '' }
     const host = url.hostname.toLowerCase()
     const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']
