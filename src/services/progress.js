@@ -8,6 +8,6 @@ export const startLesson = (lessonId) => {
   return api.post(`/lessons/${lessonId}/start`)
 }
 
-export const completeLesson = (lessonId) => {
-  return api.post(`/lessons/${lessonId}/complete`)
+export const completeLesson = (lessonId, watchedPercent) => {
+  return api.post(`/lessons/${lessonId}/complete`, { watched_percent: watchedPercent })
 }

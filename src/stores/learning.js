@@ -41,14 +41,14 @@ export const useLearningStore = defineStore('learning', {
         if (version === this.loadVersion) this.isLoading = false
       }
     },
-    async completeCurrentLesson() {
+    async completeCurrentLesson(watchedPercent) {
       if (!this.currentLesson || this.isCompleting) return false
       const courseId = this.courseId
       const lessonId = this.currentLesson.id
       this.isCompleting = true
       this.error = ''
       try {
-        await progress.completeLesson(lessonId)
+        await progress.completeLesson(lessonId, watchedPercent)
         const response = await progress.getCourseProgress(courseId)
         if (String(this.courseId) === String(courseId)) this.progress = response.data.data
         return true

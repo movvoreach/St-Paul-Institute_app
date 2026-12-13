@@ -7,15 +7,16 @@
     </button>
 
     <div class="order-first col-span-2 flex justify-center sm:order-none">
-      <transition name="fade" mode="out-in">
         <span v-if="isCompleted" class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
           <CheckCircleIcon class="h-5 w-5" aria-hidden="true" /> {{ km ? 'បានបញ្ចប់មេរៀន' : 'Lesson completed' }}
         </span>
-        <button v-else-if="!completionRequired" type="button" :disabled="isSaving" @click="$emit('complete')"
+        <div v-else-if="completionRequired" class="w-full text-center text-sm font-semibold text-slate-600">
+          <slot />
+        </div>
+        <button v-else type="button" :disabled="isSaving" @click="$emit('complete')"
           class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-600 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-60 sm:w-auto">
           <CheckIcon class="h-4 w-4" aria-hidden="true" /> {{ isSaving ? (km ? 'កំពុងរក្សាទុក…' : 'Saving…') : (km ? 'សម្គាល់ថាបានបញ្ចប់' : 'Mark as complete') }}
         </button>
-      </transition>
     </div>
 
     <button type="button" :disabled="!hasNext" @click="$emit('next')"
@@ -40,15 +41,3 @@ defineProps({
 defineEmits(['previous', 'next', 'complete'])
 const km = computed(() => useLangStore().isKhmer)
 </script>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: scale(0.95);
-}
-</style>

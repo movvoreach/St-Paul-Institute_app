@@ -1,8 +1,9 @@
 <template>
   <div class="text-slate-800">
     <div class="mb-6 flex gap-6 overflow-x-auto border-b border-slate-200" role="tablist">
-      <button v-for="tab in ['Overview', 'Resources', 'Notes']" :key="tab" role="tab" :aria-selected="activeTab === tab" @click="activeTab = tab"
+      <button v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab" @click="activeTab = tab"
         class="relative shrink-0 pb-3 text-base font-bold transition-colors" :class="activeTab === tab ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'">
+        <FileText v-if="tab === 'Resources' && hasPdf" class="mr-1 inline size-4 text-red-600" aria-hidden="true" />
         {{ km ? TAB_KM[tab] : tab }}<span v-if="activeTab === tab" class="absolute inset-x-0 bottom-0 h-0.5 bg-current"></span>
       </button>
     </div>
@@ -12,8 +13,19 @@
       <p v-else class="text-slate-500">No written content has been added to this lesson.</p>
     </div>
     <div v-else-if="activeTab === 'Resources'" class="space-y-3 text-sm">
-      <a v-if="safeResourceUrl" :href="safeResourceUrl" target="_blank" rel="noopener noreferrer" class="block text-[#0568a0] underline">Open lesson resource ↗</a>
-      <p v-else class="text-slate-500">No resources have been added to this lesson.</p>
+      <div v-for="(resource, index) in resources" :key="resource.href" class="flex flex-wrap items-center gap-3">
+        <button v-if="resource.isPdf" type="button" :aria-pressed="preview === resource.href"
+          class="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-800 hover:bg-red-100"
+          @click="preview = preview === resource.href ? '' : resource.href">
+          <FileText class="size-5" aria-hidden="true" />
+          {{ preview === resource.href ? (km ? 'លាក់ PDF' : 'Hide PDF') : (km ? 'មើល PDF' : 'View PDF') }}
+        </button>
+        <a :href="resource.href" target="_blank" rel="noopener noreferrer" class="break-all text-[#0568a0] underline">
+          {{ resource.name || (km ? 'ឯកសារមេរៀន ' : 'Lesson resource ') + (index + 1) }} ↗
+        </a>
+      </div>
+      <iframe v-if="preview" :src="preview" :title="km ? 'មើលឯកសារ PDF' : 'PDF viewer'"
+        class="h-[65vh] w-full rounded-lg border border-slate-200" referrerpolicy="no-referrer"></iframe>
     </div>
     <div v-else>
       <label for="lesson-notes" class="text-sm font-medium">Your notes</label>
@@ -26,13 +38,25 @@
   </div>
 </template>
 <script setup>
+import { lessonResources } from '@/utils/lessonResources'
+import { FileText } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLangStore } from '@/stores/lang'
 import { useAuthStore } from '@/stores/auth'
 import { renderLessonBody } from '@/utils/richText'
 const props = defineProps({ lesson: { type: Object, required: true } })
 const auth = useAuthStore()
-const activeTab = ref('Overview')
+const activeTab = defineModel('activeTab', { default: 'Overview' })
+const resources = computed(() => lessonResources(props.lesson))
+const hasPdf = computed(() => resources.value.some(file => file.isPdf))
+const preview = ref('')
+watch(resources, files => {
+  preview.value = files.find(file => file.isPdf)?.href || ''
+}, { immediate: true })
+const tabs = computed(() => resources.value.length ? ['Overview', 'Resources', 'Notes'] : ['Overview', 'Notes'])
+watch([activeTab, tabs], () => {
+  if (!tabs.value.includes(activeTab.value)) activeTab.value = 'Overview'
+}, { immediate: true })
 const km = computed(() => useLangStore().isKhmer)
 const TAB_KM = { Overview: 'ទិដ្ឋភាពទូទៅ', Resources: 'ឯកសារ', Notes: 'កំណត់ចំណាំ' }
 
@@ -59,13 +83,8 @@ const onBodyClick = async event => {
   setTimeout(() => { btn.textContent = 'Copy' }, 1500)
 }
 const key = computed(() => `spi-notes:${auth.user?.id}:${props.lesson.id}`)
-const safeResourceUrl = computed(() => {
-  const value = props.lesson.external_url || props.lesson.file_url || props.lesson.metadata?.resource_url || (props.lesson.content_type === 'file' ? props.lesson.video_url : '')
-  if (!value) return ''
-  try { const url = new URL(value, window.location.origin); return ['http:', 'https:'].includes(url.protocol) ? url.href : '' } catch { return '' }
-})
 watch(key, () => {
-  activeTab.value = 'Overview'
+
   try { personalNotes.value = localStorage.getItem(key.value) || '' } catch { personalNotes.value = ''; noteStatus.value = 'Local storage is unavailable.' }
 }, { immediate: true, flush: 'sync' })
 watch(personalNotes, value => {

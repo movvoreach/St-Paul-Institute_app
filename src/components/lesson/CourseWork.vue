@@ -2,7 +2,7 @@
   <section class="rounded-2xl border border-slate-200 bg-white p-6">
     <h2 class="text-lg font-semibold text-slate-900">{{ type === 'quiz' ? 'Quizzes for this course' : 'Homework for this course' }}</h2>
     <p class="mt-1 text-sm text-slate-500">
-      {{ type === 'quiz' ? 'Take the quiz, then mark this lesson as complete.' : 'Submit your work, then mark this lesson as complete.' }}
+      {{ type === 'quiz' ? 'Pass all published course quizzes to complete this lesson automatically.' : 'Submit all published course assignments to complete this lesson automatically.' }}
     </p>
     <p v-if="loading" class="mt-4 text-sm text-slate-500">Loading…</p>
     <p v-else-if="error" role="alert" class="mt-4 text-sm text-rose-700">{{ error }} <button class="underline" @click="load">Try again</button></p>
@@ -33,12 +33,15 @@ const props = defineProps({
   type: { type: String, required: true }, // 'quiz' | 'assignment'
 })
 const items = ref([]), loading = ref(true), error = ref('')
+const emit = defineEmits(['satisfied'])
 
 const load = async () => {
   loading.value = true; error.value = ''
   try {
     const res = props.type === 'quiz' ? await getQuizzes() : await getHomeworkList()
     items.value = (res.data.data || []).filter(i => String(i.course?.id) === String(props.courseId))
+    if (items.value.length && items.value.every(item => props.type === 'quiz'
+      ? item.passed : ['submitted', 'graded'].includes(item.state))) emit('satisfied')
   } catch (err) { error.value = apiMessage(err) }
   finally { loading.value = false }
 }

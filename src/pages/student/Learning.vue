@@ -32,8 +32,8 @@
     <div v-if="activeLesson && !learningStore.isLoading" class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <article class="min-w-0">
         <!-- Video stage -->
-        <div v-if="lessonVideoUrl">
-          <VideoPlayer :key="activeLesson.id" :src="lessonVideoUrl" :title="activeLesson.title" @ended="handleVideoEnded" />
+        <div ref="videoBlock" v-if="lessonVideoUrl">
+          <VideoPlayer :key="activeLesson.id" :src="lessonVideoUrl" :title="activeLesson.title" @progress="trackWatch" />
         </div>
 
         <!-- Lesson heading -->
@@ -50,30 +50,41 @@
         </header>
 
         <!-- Quiz / assignment lessons -->
-        <div v-if="['quiz', 'assignment'].includes(activeLesson.content_type)" class="mt-5">
-          <CourseWork :courseId="courseId" :type="activeLesson.content_type" />
+        <div ref="workBlock" v-if="['quiz', 'assignment'].includes(activeLesson.content_type)" class="mt-5">
+          <CourseWork :courseId="courseId" :type="activeLesson.content_type" @satisfied="workReady = true" />
         </div>
 
-        <LessonNavigation :completionRequired="false" :hasPrevious="hasPrevious" :hasNext="hasNext" :isCompleted="isCurrentCompleted"
-          :isSaving="learningStore.isCompleting" @previous="goToPrevious" @next="goToNext" @complete="toggleComplete" />
+        <LessonNavigation :completionRequired="automatic" :hasPrevious="hasPrevious" :hasNext="hasNext" :isCompleted="isCurrentCompleted"
+          :isSaving="learningStore.isCompleting" @previous="goToPrevious" @next="goToNext" @complete="toggleComplete">
+          <span v-if="learningStore.isCompleting">{{ km ? 'កំពុងរក្សាទុក…' : 'Saving…' }}</span>
+          <button v-else-if="ready" class="underline" @click="toggleComplete">{{ km ? 'រក្សាទុកម្ដងទៀត' : 'Retry saving' }}</button>
+          <template v-else-if="videoRequired">
+            <span>{{ km ? 'បានមើល' : 'Watched' }} {{ Math.floor(watched) }}% · {{ km ? 'ត្រូវមើល 90%' : '90% required' }}</span>
+            <progress class="mx-auto mt-1 block h-2 w-44 accent-blue-600" :value="watched" max="100" :aria-label="km ? 'បានមើល' : 'Watched'"></progress>
+          </template>
+          <span v-else-if="activeLesson.content_type === 'quiz'">{{ km ? 'ជាប់តេស្តទាំងអស់ក្នុងវគ្គ' : 'Pass all course quizzes' }}</span>
+          <span v-else>{{ km ? 'ប្រគល់កិច្ចការទាំងអស់ក្នុងវគ្គ' : 'Submit all course assignments' }}</span>
+        </LessonNavigation>
 
-        <div class="mt-6 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.025),0_12px_28px_-24px_rgba(15,23,42,.3)] sm:p-6">
-          <LessonContent :lesson="activeLesson" />
+        <div ref="contentBlock" class="mt-6 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.025),0_12px_28px_-24px_rgba(15,23,42,.3)] sm:p-6">
+          <LessonContent v-model:active-tab="activeTab" :lesson="activeLesson" />
         </div>
 
-        <p class="mt-6 hidden text-[11px] text-slate-400 sm:block">Shortcuts: <kbd class="kbd">N</kbd> next · <kbd class="kbd">P</kbd> previous · <kbd class="kbd">M</kbd> mark complete · <kbd class="kbd">F</kbd> focus mode</p>
+        <p class="mt-6 hidden text-[11px] text-slate-400 sm:block">Shortcuts: <kbd class="kbd">N</kbd> next · <kbd class="kbd">P</kbd> previous · <span v-if="!automatic && !isCurrentCompleted"><kbd class="kbd">M</kbd> mark complete ·</span> <kbd class="kbd">F</kbd> focus mode</p>
       </article>
 
       <!-- Course content -->
-      <aside aria-label="Course curriculum" class="xl:sticky xl:top-0 xl:max-h-[calc(100vh-9rem)]">
-        <LessonSidebar :lessons="allLessons" :currentLessonId="activeLesson?.id" :completedLessons="completedList" @select="selectLesson" />
+      <aside aria-label="Course curriculum" class="flex min-w-0 flex-col gap-4 xl:sticky xl:top-0 xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto">
+
+        <LessonSidebar :lessons="allLessons" :currentLessonId="activeLesson?.id" :completedLessons="completedList"  :activePart="activePart" @select="selectContent" />
+        <FilteredCourseList />
       </aside>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, nextTick, ref, onMounted, onUnmounted, watch } from 'vue'
 import { ArrowLeft, Tag, Clock, TrophyIcon, Maximize2, Minimize2, CheckIcon } from 'lucide-vue-next'
 import { useLangStore } from '@/stores/lang'
 import ProgressRing from '@/components/common/ProgressRing.vue'
@@ -85,6 +96,7 @@ import { useToastStore } from '@/stores/toast'
 import CourseWork from '@/components/lesson/CourseWork.vue'
 import VideoPlayer from '@/components/lesson/VideoPlayer.vue'
 import LessonSidebar from '@/components/lesson/LessonSidebar.vue'
+import FilteredCourseList from '@/components/lesson/FilteredCourseList.vue'
 import LessonContent from '@/components/lesson/LessonContent.vue'
 import LessonNavigation from '@/components/lesson/LessonNavigation.vue'
 const route = useRoute()
@@ -101,20 +113,46 @@ const TYPE_LABELS = {
   url: ['តំណភ្ជាប់', 'Link'], quiz: ['តេស្ត', 'Quiz'], assignment: ['កិច្ចការ', 'Assignment'], forum: ['វេទិកា', 'Forum'],
 }
 const typeLabel = computed(() => (TYPE_LABELS[activeLesson.value?.content_type] || TYPE_LABELS.lesson)[km.value ? 0 : 1])
-const lessonVideoUrl = computed(() => activeLesson.value?.content_type === 'file' ? '' : (activeLesson.value?.videoUrl || activeLesson.value?.video_url || '') )
+const lessonVideoUrl = computed(() => ['file', 'url'].includes(activeLesson.value?.content_type) ? '' : (activeLesson.value?.videoUrl || activeLesson.value?.video_url || '') )
 const completedList = computed(() => learningStore.completedLessons)
 const allLessons = computed(() => learningStore.lessons.map(lesson => ({ ...lesson, isCompleted: completedList.value.includes(lesson.id), isLocked: Boolean(lesson.isLocked) })))
 const currentIndex = computed(() => allLessons.value.findIndex(lesson => String(lesson.id) === String(route.params.lessonId)))
 const hasPrevious = computed(() => currentIndex.value > 0)
 const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < allLessons.value.length - 1)
 const isCurrentCompleted = computed(() => completedList.value.includes(activeLesson.value?.id))
+const activeTab = ref('Overview')
+const activePart = ref('Overview')
+const videoBlock = ref(null)
+const workBlock = ref(null)
+const contentBlock = ref(null)
+watch(activeTab, tab => { activePart.value = tab }, { flush: 'sync' })
+
+async function selectContent(id, part) {
+  if (String(id) !== String(activeLesson.value?.id)) {
+    await router.push({ path: `/student/learning/${courseId.value}/${id}`, hash: '#' + part })
+    return
+  }
+  if (['Overview', 'Resources', 'Notes'].includes(part)) activeTab.value = part
+  activePart.value = part
+  await nextTick()
+  const block = part === 'Video' ? videoBlock : part === 'Work' ? workBlock : contentBlock
+  block.value?.scrollIntoView({ block: 'start' })
+}
 const selectLesson = id => router.push(`/student/learning/${courseId.value}/${id}`)
 const goToPrevious = () => hasPrevious.value && selectLesson(allLessons.value[currentIndex.value - 1].id)
 const goToNext = () => hasNext.value && selectLesson(allLessons.value[currentIndex.value + 1].id)
 const toast = useToastStore()
+const watched = ref(0)
+const workReady = ref(false)
+const videoRequired = computed(() => activeLesson.value?.content_type === 'video' && !!lessonVideoUrl.value)
+const automatic = computed(() => videoRequired.value || ['quiz', 'assignment'].includes(activeLesson.value?.content_type))
+const ready = computed(() => videoRequired.value ? watched.value >= 90 : automatic.value && workReady.value)
+const trackWatch = percent => { watched.value = percent }
 const toggleComplete = async () => {
-  if (isCurrentCompleted.value) return
-  const ok = await learningStore.completeCurrentLesson()
+  if (isCurrentCompleted.value || learningStore.isCompleting || (automatic.value && !ready.value)) return
+  const id = activeLesson.value?.id
+  const ok = await learningStore.completeCurrentLesson(videoRequired.value ? watched.value : undefined)
+  if (id !== activeLesson.value?.id) return
   if (ok) {
     const finished = learningStore.courseProgressPercentage >= 100
     toast.success(finished ? 'Course completed! 🎉' : 'Lesson completed ✓',
@@ -125,10 +163,18 @@ const toggleComplete = async () => {
     toast.error('Could not save', learningStore.error)
   }
 }
-const handleVideoEnded = () => toggleComplete()
+watch(ready, value => { if (value) toggleComplete() })
 watch(() => [route.params.courseId, route.params.lessonId], async ([course, lesson]) => {
   await courseStore.fetchCourse(course)
+  if (course !== route.params.courseId || lesson !== route.params.lessonId) return
+  watched.value = 0
+  workReady.value = false
   await learningStore.loadCourse(course, lesson)
+  if (String(activeLesson.value?.id) !== String(lesson)) return
+  activeTab.value = 'Overview'
+  activePart.value = 'Overview'
+  const part = route.hash.slice(1)
+  if (['Overview', 'Resources', 'Notes', 'Video', 'Work'].includes(part)) await selectContent(lesson, part)
 }, { immediate: true })
 
 // Keyboard shortcuts (ignored while typing in notes / answers).
@@ -138,7 +184,7 @@ const onKey = event => {
   const key = event.key.toLowerCase()
   if (key === 'n') goToNext()
   else if (key === 'p') goToPrevious()
-  else if (key === 'm') toggleComplete()
+  else if (key === 'm' && !automatic.value) toggleComplete()
   else if (key === 'f') ui.setFocus(!ui.focusMode)
   else if (key === 'escape' && ui.focusMode) ui.setFocus(false)
   else return

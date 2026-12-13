@@ -1,60 +1,52 @@
 <template>
-  <nav class="course-outline" :aria-label="km ? 'មាតិកាវគ្គសិក្សា' : 'Course content'">
-    <div class="outline-topline">
-      <h3><LayersIcon aria-hidden="true" />{{ km ? 'មាតិកាវគ្គសិក្សា' : 'Course content' }}</h3>
-      <span>{{ completedCount }}/{{ totalCount }} · {{ progressPercentage }}%</span>
-    </div>
-
-    <div ref="listRef" class="outline-scroll">
-      <section v-for="(chapter, c) in chapters" :key="chapter.title" class="outline-section-wrap">
-        <button
-          class="outline-section"
-          :class="{ 'is-current': hasCurrent(chapter) }"
-          @click="open[c] = !open[c]"
-          :aria-expanded="!!open[c]"
-          :aria-controls="`module-${c}`"
-        >
-          <ChevronDownIcon class="outline-chevron" :class="{ 'is-open': open[c] }" aria-hidden="true" />
-          <span class="outline-section-title">{{ sectionTitle(chapter.title, c) }}</span>
-          <span class="outline-section-count">{{ chapter.done }}/{{ chapter.lessons.length }}</span>
-        </button>
-
-        <ul v-show="open[c]" :id="`module-${c}`" class="outline-lessons">
-          <li v-for="(lesson, i) in chapter.lessons" :key="lesson.id">
-            <button
-              :data-lesson="lesson.id"
-              class="outline-lesson"
-              :class="{ 'is-current': isCurrent(lesson), 'is-locked': lesson.isLocked }"
-              :disabled="lesson.isLocked"
-              :aria-current="isCurrent(lesson) ? 'step' : undefined"
-              @click="$emit('select', lesson.id)"
-            >
-              <span class="outline-lesson-copy">
-                <span class="outline-lesson-title">{{ lessonTitle(lesson.title, i) }}</span>
-                <span class="outline-lesson-meta">
-                  <component :is="typeIcon(lesson.content_type)" aria-hidden="true" />
-                  {{ lesson.duration || (lesson.duration_minutes ? `${lesson.duration_minutes} min` : '') || lesson.content_type }}
-                </span>
-              </span>
-              <LockKeyhole v-if="lesson.isLocked" class="outline-item-status is-locked-icon" aria-label="Locked" />
-              <CheckIcon v-else-if="isDone(lesson)" class="outline-item-status is-done" aria-label="Completed" />
-            </button>
-          </li>
-        </ul>
-      </section>
-    </div>
+  <nav ref="listRef" class="course-outline" :aria-label="km ? 'មាតិកាវគ្គសិក្សា' : 'Course content'">
+    <section v-for="(chapter, c) in chapters" :key="chapter.key">
+      <button
+        type="button" class="section-link"
+        :aria-expanded="!!open[c]" :aria-controls="`module-${c}`"
+        @click="open[c] = !open[c]"
+      >
+        <ChevronRight aria-hidden="true" />
+        <span>{{ sectionTitle(chapter.title, c) }}</span>
+      </button>
+      <ul v-show="open[c]" :id="`module-${c}`">
+        <li v-for="(lesson, i) in chapter.lessons" :key="lesson.id">
+          <button
+            type="button" :data-lesson="lesson.id" :disabled="lesson.isLocked"
+            :aria-expanded="!!expanded[lesson.id]" :aria-controls="`lesson-${lesson.id}`"
+            @click="expanded[lesson.id] = !expanded[lesson.id]"
+          >
+            <LockKeyhole v-if="lesson.isLocked" :aria-label="km ? 'ជាប់សោ' : 'Locked'" />
+            <ChevronRight v-else aria-hidden="true" />
+            <span>{{ lessonTitle(lesson.title, i) }}</span>
+            <CheckIcon v-if="isDone(lesson)" class="done" :aria-label="km ? 'បានបញ្ចប់' : 'Completed'" />
+          </button>
+          <ul v-if="!lesson.isLocked" v-show="expanded[lesson.id]" :id="`lesson-${lesson.id}`">
+            <li v-for="(item, index) in contentItems(lesson)" :key="item.key">
+              <button type="button" class="content-link"
+                :aria-current="isCurrent(lesson) && activePart === item.key ? 'step' : undefined"
+                @click="$emit('select', lesson.id, item.key)">
+                <component :is="item.icon" :class="{ 'pdf-icon': item.pdf }" aria-hidden="true" />
+                <span class="item-number">{{ i + 1 }}.{{ index + 1 }}</span>
+                <span class="item-title" :title="item.label">{{ item.label }}</span>
+                <span v-if="item.duration" class="item-duration">{{ item.duration }}</span>
+              </button>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </section>
   </nav>
 </template>
 
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import {
-  CheckIcon, LayersIcon, ChevronDownIcon, LockKeyhole,
-  VideoIcon, FileTextIcon, HelpCircleIcon, ClipboardCheckIcon, PaperclipIcon,
-} from 'lucide-vue-next'
+import { FileText, Video, Paperclip, NotebookPen, ClipboardList, BookOpen, CheckIcon, ChevronRight, LockKeyhole } from 'lucide-vue-next'
 import { useLangStore } from '@/stores/lang'
+import { lessonResources } from '@/utils/lessonResources'
 
 const props = defineProps({
+  activePart: { type: String, default: 'Overview' },
   lessons: { type: Array, required: true },
   currentLessonId: { type: [Number, String], default: null },
   completedLessons: { type: Array, default: () => [] },
@@ -65,30 +57,57 @@ const km = computed(() => useLangStore().isKhmer)
 const isCurrent = lesson => String(props.currentLessonId) === String(lesson.id)
 const isDone = lesson => props.completedLessons.includes(lesson.id)
 const hasCurrent = chapter => chapter.lessons.some(isCurrent)
-const sectionTitle = (title, index) => /^(module|section|chapter|unit|part)\b/i.test(title) ? title : `Section ${index + 1}: ${title}`
-const lessonTitle = (title, index) => /^(lesson\s*\d|\d+[.)])/i.test(title) ? title : `${index + 1}. ${title}`
-const typeIcon = type => ({ video: VideoIcon, quiz: HelpCircleIcon, assignment: ClipboardCheckIcon, file: PaperclipIcon }[type] || FileTextIcon)
-
-const chapters = computed(() => {
-  const groups = []
-  for (const lesson of props.lessons) {
-    const title = lesson.module_title || lesson.moduleTitle || 'Lessons'
-    let group = groups.find(item => item.title === title)
-    if (!group) groups.push(group = { title, lessons: [], done: 0 })
-    group.lessons.push(lesson)
-    if (isDone(lesson)) group.done++
+const expanded = reactive({})
+function sectionTitle(title, index) {
+  const name = title.replace(/^(module|section|chapter|unit|part)\s*\d+\s*[:.\-]?\s*/i, '')
+  return [`${km.value ? 'ម៉ូឌុលទី' : 'Module '}${index + 1}`, name].filter(Boolean).join(': ')
+}
+function lessonTitle(title, index) {
+  const name = title.replace(/^(?:lesson\s*\d+\s*[:.\-]?|\d+[.)])\s*/i, '')
+  return [`${km.value ? 'មេរៀនទី' : 'Lesson '}${index + 1}`, name].filter(Boolean).join(': ')
+}
+function contentItems(lesson) {
+  const items = []
+  const title = lesson.title.trim()
+  const minutes = Number(lesson.duration_minutes)
+  const duration = minutes > 0 ? ` · ${minutes} ${km.value ? 'នាទី' : 'min'}` : ''
+  if (!['file', 'url'].includes(lesson.content_type) && (lesson.videoUrl || lesson.video_url)) {
+    items.push({ key: 'Video', label: (km.value ? 'មើលវីដេអូ៖ ' : 'Watch: ') + title, duration, icon: Video })
   }
-  return groups
+  if (['quiz', 'assignment'].includes(lesson.content_type)) {
+    const quiz = lesson.content_type === 'quiz'
+    items.push({ key: 'Work', label: quiz ? (km.value ? 'តេស្ត' : 'Quiz') : (km.value ? 'កិច្ចការ' : 'Assignment'), icon: ClipboardList })
+  }
+  if (lesson.summary?.trim() || lesson.content?.trim() || lesson.body?.trim()) {
+    items.push({ key: 'Overview', label: (km.value ? 'អានមេរៀន៖ ' : 'Read: ') + title, icon: BookOpen })
+  }
+  const resources = lessonResources(lesson)
+  if (resources.length) {
+    const pdf = resources.some(file => file.isPdf)
+    const label = pdf && resources.length === 1 ? 'PDF' : (km.value ? 'ឯកសារ' : 'Resources')
+    items.push({ key: 'Resources', label: label + ': ' + title, pdf, icon: pdf ? FileText : Paperclip })
+  }
+  items.push({ key: 'Notes', label: (km.value ? 'កំណត់ចំណាំរបស់ខ្ញុំ៖ ' : 'My notes: ') + title, icon: NotebookPen })
+  return items
+}
+const chapters = computed(() => {
+  const groups = new Map()
+  for (const lesson of props.lessons) {
+    const title = lesson.module_title || lesson.moduleTitle || ''
+    const key = lesson.course_module_id ?? lesson.module_number ?? title
+    if (!groups.has(key)) groups.set(key, { key, title, lessons: [] })
+    groups.get(key).lessons.push(lesson)
+  }
+  return [...groups.values()]
 })
-const totalCount = computed(() => props.lessons.length)
-const completedCount = computed(() => props.lessons.filter(isDone).length)
-const progressPercentage = computed(() => totalCount.value ? Math.round(completedCount.value / totalCount.value * 100) : 0)
-
 const open = reactive({})
 const listRef = ref(null)
 watch(() => [props.currentLessonId, chapters.value.length], async () => {
   const index = chapters.value.findIndex(hasCurrent)
-  if (index >= 0) open[index] = true
+  if (index >= 0) {
+    open[index] = true
+    expanded[props.currentLessonId] = true
+  }
   else if (chapters.value.length && !Object.keys(open).length) open[0] = true
   await nextTick()
   const list = listRef.value
@@ -103,96 +122,44 @@ watch(() => [props.currentLessonId, chapters.value.length], async () => {
 
 <style scoped>
 .course-outline {
-  display: flex;
-  height: 100%;
-  min-height: 220px;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #dce2eb;
-  border-radius: 12px;
-  background: #fff;
-  color: #17305f;
+  flex: none;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 10px 16px;
+  background: #f6f6f6;
+  border: 1px solid #dedede;
+  border-radius: 6px;
+  color: #006da4;
+  font-size: 15px;
+  line-height: 1.55;
 }
-
-.outline-topline {
+ul { margin: 0; padding: 0 0 4px 12px; list-style: none; }
+button {
   display: flex;
-  min-height: 51px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-bottom: 1px solid #e1e6ee;
-  padding: 0 15px;
-}
-
-.outline-topline h3 {
-  display: flex;
-  min-width: 0;
-  align-items: center;
+  align-items: flex-start;
+  width: 100%;
   gap: 8px;
-  margin: 0;
-  color: #172033;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.outline-topline h3 svg { width: 17px; height: 17px; color: #52657f; }
-.outline-topline > span { flex: none; color: #748196; font-size: 12px; font-variant-numeric: tabular-nums; }
-
-.outline-scroll { min-height: 0; flex: 1; overflow-y: auto; }
-.outline-section-wrap + .outline-section-wrap { border-top: 1px solid #edf0f4; }
-
-.outline-section {
-  display: flex;
-  width: 100%;
-  min-height: 39px;
-  align-items: center;
-  gap: 7px;
+  padding: 5px 0;
   border: 0;
-  padding: 7px 11px;
-  background: #fff;
-  color: #0756a4;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
-
-.outline-section:hover { background: #f2f7fc; }
-.outline-section.is-current { background: #1470bf; color: #fff; }
-.outline-section:focus-visible, .outline-lesson:focus-visible { outline: 2px solid #0b63b6; outline-offset: -2px; }
-.outline-chevron { width: 14px; height: 14px; flex: none; transform: rotate(-90deg); transition: transform 150ms ease; }
-.outline-chevron.is-open { transform: rotate(0deg); }
-.outline-section-title { min-width: 0; flex: 1; overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.outline-section-count { flex: none; font-size: 11px; opacity: .75; }
-
-.outline-lessons { margin: 0; padding: 2px 0 6px; list-style: none; }
-.outline-lesson {
-  display: flex;
-  width: 100%;
-  min-height: 48px;
-  align-items: center;
-  gap: 9px;
-  border: 0;
-  border-left: 3px solid transparent;
-  padding: 7px 13px 7px 33px;
-  background: #fff;
-  color: #174d9a;
-  text-align: left;
-  cursor: pointer;
-}
-
-.outline-lesson:hover:not(:disabled) { background: #f5f8fc; }
-.outline-lesson.is-current { border-left-color: #1470bf; background: #edf5fc; color: #0b3f7d; }
-.outline-lesson.is-locked { color: #758197; cursor: not-allowed; }
-.outline-lesson-copy { min-width: 0; flex: 1; }
-.outline-lesson-title { display: block; overflow: hidden; font-size: 13px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
-.outline-lesson.is-current .outline-lesson-title { font-weight: 700; }
-.outline-lesson-meta { display: flex; align-items: center; gap: 5px; margin-top: 2px; color: #7a8799; font-size: 11px; }
-.outline-lesson-meta svg { width: 12px; height: 12px; }
-.outline-item-status { width: 14px; height: 14px; flex: none; }
-.outline-item-status.is-locked-icon { color: #6d7888; }
-.outline-item-status.is-done { color: #16834c; }
-
-@media (max-width: 640px) {
-  .course-outline { border-radius: 9px; }
-  .outline-lesson { padding-left: 28px; }
-}
+button span { min-width: 0; overflow-wrap: anywhere; }
+.content-link { font-size: 14px; padding-left: 12px; }
+.item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-duration { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.content-link .item-number { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+.section-link { font-weight: 700; gap: 6px; }
+button[aria-current] { font-weight: 600; }
+svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: #858d93; }
+[aria-expanded="true"] svg:first-child { transform: rotate(90deg); }
+[aria-current] svg { color: inherit; }
+button svg.done { color: #107451; }
+button svg.pdf-icon { color: #be2735; }
+button:disabled { color: #637289; cursor: not-allowed; }
+button:hover:not(:disabled) span { text-decoration: underline; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 </style>
