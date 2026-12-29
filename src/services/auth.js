@@ -4,6 +4,7 @@ export const login = (credentials) => api.post('/login', credentials)
 export const register = (data) => api.post('/register', data)
 export const logout = () => api.post('/logout')
 export const getMe = () => api.get('/me')
+export const saveEducation = (section, data) => api.put(`/me/education/${section}`, data)
 
 // Emails the account a new temporary password; the next sign-in then asks for a new one (/change-password).
 export const forgotPassword = (email) => api.post('/forgot-password', { email })

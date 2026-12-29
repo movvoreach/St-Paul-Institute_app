@@ -65,7 +65,10 @@
         <label for="replyBody" class="text-sm font-semibold">{{ km ? 'ចម្លើយរបស់អ្នក' : 'Your reply' }}</label>
         <textarea id="replyBody" v-model="replyBody" rows="4" required minlength="2" maxlength="5000"
           class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none"></textarea>
-        <div class="mt-3 flex justify-end"><AppButton type="submit" :loading="busy" :icon="SendIcon">{{ km ? 'ផ្ញើ' : 'Reply' }}</AppButton></div>
+        <div class="mt-3 flex flex-wrap justify-end gap-2">
+          <AutoFillButton kind="reply" v-model="replyBody" :disabled="busy" />
+          <AppButton type="submit" :loading="busy" :icon="SendIcon">{{ km ? 'ផ្ញើ' : 'Reply' }}</AppButton>
+        </div>
       </form>
       <p v-else-if="post.is_locked" class="card flex items-center gap-2 p-4 text-sm text-slate-500"><LockIcon class="h-4 w-4" /> {{ km ? 'ការពិភាក្សានេះត្រូវបានចាក់សោ។' : 'This discussion is locked.' }}</p>
     </template>
@@ -94,6 +97,8 @@
 </template>
 
 <script setup>
+import { tr, dateTime } from '@/utils/tr'
+import AutoFillButton from '@/components/common/AutoFillButton.vue'
 import { computed, defineComponent, h, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeftIcon, LockIcon, PencilIcon, Trash2Icon, CheckCircle2Icon, FlagIcon, SendIcon, ReplyIcon, AwardIcon } from 'lucide-vue-next'
@@ -114,14 +119,14 @@ const replyBody = ref(''), replyTo = ref(null), replyBox = ref(null)
 const editingPost = ref(false), editPost = reactive({ title: '', body: '' })
 const report = reactive({ open: false, kind: 'post', id: null, reason: 'spam', details: '' })
 
-const fmt = iso => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '')
+const fmt = iso => (iso ? dateTime(iso) : '')
 
 const Author = defineComponent({
   props: { author: Object, date: String },
   setup: props => () => h('div', { class: 'flex items-center gap-2 text-sm' }, [
     h('span', { class: 'flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-xs font-bold text-white' },
       props.author?.avatar_url ? [h('img', { src: props.author.avatar_url, alt: '', class: 'h-full w-full object-cover' })] : (props.author?.name || '?').charAt(0).toUpperCase()),
-    h('span', { class: 'font-semibold text-slate-800' }, props.author?.name || 'Unknown'),
+    h('span', { class: 'font-semibold text-slate-800' }, props.author?.name || tr('Unknown', 'មិនស្គាល់')),
     props.author?.badge ? h('span', { class: 'rounded bg-brand-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white' },
       props.author.badge === 'admin' ? (km.value ? 'អ្នកគ្រប់គ្រង' : 'Admin') : (km.value ? 'គ្រូ' : 'Teacher')) : null,
     h('span', { class: 'text-xs text-slate-400' }, fmt(props.date)),
@@ -172,7 +177,7 @@ const load = async () => {
   } catch (err) {
     error.value = err.response?.status === 403 || err.response?.status === 404
       ? (km.value ? 'រកមិនឃើញការពិភាក្សានេះ ឬអ្នកមិនមានសិទ្ធិមើល។' : 'This discussion was not found or you do not have access.')
-      : apiMessage(err, 'Unable to load this discussion.')
+      : apiMessage(err, tr('Unable to load this discussion.', 'មិនអាចផ្ទុកការពិភាក្សានេះបានទេ។'))
   } finally { loading.value = false }
 }
 

@@ -22,14 +22,14 @@
         v-bind="$attrs"
       />
       <div v-if="type === 'password'" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-        <button type="button" @click="showPassword = !showPassword" :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword" class="text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer">
+        <button type="button" @click="showPassword = !showPassword" :aria-label="showPassword ? tr('Hide password', 'លាក់ពាក្យសម្ងាត់') : tr('Show password', 'បង្ហាញពាក្យសម្ងាត់')" :aria-pressed="showPassword" class="text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer">
           <EyeIcon v-if="!showPassword" class="h-4 w-4" />
           <EyeOffIcon v-else class="h-4 w-4" />
         </button>
       </div>
     </div>
     <p v-if="capsOn" class="mt-1.5 flex items-center gap-1 text-xs font-medium text-amber-600" role="status">
-      <ArrowBigUpIcon class="h-3.5 w-3.5" /> Caps Lock is on
+      <ArrowBigUpIcon class="h-3.5 w-3.5" /> {{ tr('Caps Lock is on', 'កំពុងបើក Caps Lock') }}
     </p>
     <p v-if="error" class="mt-1.5 text-xs text-rose-500 flex items-center gap-1 font-medium">
       <AlertCircleIcon class="h-3.5 w-3.5 flex-shrink-0" />
@@ -39,6 +39,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { ref } from 'vue'
 import { EyeIcon, EyeOffIcon, AlertCircleIcon, ArrowBigUpIcon } from 'lucide-vue-next'
 

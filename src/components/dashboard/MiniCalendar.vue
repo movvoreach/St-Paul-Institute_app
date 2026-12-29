@@ -1,9 +1,9 @@
 <template>
   <div>
     <div class="mb-3 flex items-center justify-between">
-      <button @click="shift(-1)" class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-600" aria-label="Previous month"><ChevronLeftIcon class="h-4 w-4" /></button>
+      <button @click="shift(-1)" class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-600" :aria-label="tr('Previous month', 'ខែមុន')"><ChevronLeftIcon class="h-4 w-4" /></button>
       <p class="text-sm font-bold text-slate-900">{{ monthLabel }}</p>
-      <button @click="shift(1)" class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-600" aria-label="Next month"><ChevronRightIcon class="h-4 w-4" /></button>
+      <button @click="shift(1)" class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-600" :aria-label="tr('Next month', 'ខែបន្ទាប់')"><ChevronRightIcon class="h-4 w-4" /></button>
     </div>
     <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
       <span v-for="d in weekdays" :key="d" class="py-1">{{ d }}</span>
@@ -18,7 +18,7 @@
             : cell.isToday ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200'
             : 'text-slate-600 hover:bg-slate-100 hover:scale-105',
         ]"
-        :aria-label="cell.day ? `${cell.iso}${cell.events.length ? `, ${cell.events.length} due` : ''}` : undefined">
+        :aria-label="cell.day ? `${cell.iso}${cell.events.length ? `, ${cell.events.length} ${tr('due', 'ត្រូវប្រគល់')}` : ''}` : undefined">
         {{ cell.day }}
         <span v-if="cell.events.length" class="absolute bottom-1 flex gap-0.5">
           <span v-for="(e, i) in cell.events.slice(0, 3)" :key="i" class="h-1 w-1 rounded-full"
@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+import { tr, dateText } from '@/utils/tr'
 import { computed, ref } from 'vue'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-vue-next'
 
@@ -46,7 +47,7 @@ const view = ref(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
 const shift = n => { view.value = new Date(view.value.getFullYear(), view.value.getMonth() + n, 1) }
 
 const weekdays = computed(() => props.khmer ? ['អា', 'ច', 'អ', 'ពុ', 'ព្រ', 'សុ', 'ស'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'])
-const monthLabel = computed(() => view.value.toLocaleDateString(props.khmer ? 'km-KH' : 'en-US', { month: 'long', year: 'numeric' }))
+const monthLabel = computed(() => dateText(view.value, { month: 'long', year: 'numeric' }))
 const byDay = computed(() => {
   const map = {}
   for (const e of props.events) if (e.due_at) (map[iso(new Date(e.due_at))] ||= []).push(e)

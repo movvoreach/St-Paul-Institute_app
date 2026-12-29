@@ -2,6 +2,7 @@ import axios from 'axios'
 import { getToken, removeToken, removeUser } from '@/utils/auth'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
+import { useLangStore } from '@/stores/lang'
 
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api'
 const trimmedApiBaseUrl = configuredApiBaseUrl.replace(/\/+$/, '')
@@ -20,6 +21,8 @@ const api = axios.create({
 // Request Interceptor
 api.interceptors.request.use(
   (config) => {
+    // The API answers in the language picked on the site.
+    config.headers['Accept-Language'] = useLangStore().currentLang
     const token = getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`

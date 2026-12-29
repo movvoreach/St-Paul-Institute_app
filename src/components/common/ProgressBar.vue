@@ -1,14 +1,14 @@
 <template>
   <div class="w-full">
     <div v-if="showLabel || showValue" class="flex justify-between items-center mb-1.5 text-xs font-medium">
-      <span v-if="showLabel" class="text-slate-500">{{ label }}</span>
+      <span v-if="showLabel" class="text-slate-500">{{ label || tr('Progress', 'វឌ្ឍនភាព') }}</span>
       <span v-if="showValue" class="font-bold text-brand-600 tabular-nums">{{ displayPercentage }}%</span>
     </div>
     
     <div 
       class="w-full bg-slate-100 rounded-full overflow-hidden relative"
       :class="heightClass"
-      role="progressbar" :aria-valuenow="displayPercentage" aria-valuemin="0" aria-valuemax="100" :aria-label="label"
+      role="progressbar" :aria-valuenow="displayPercentage" aria-valuemin="0" aria-valuemax="100" :aria-label="label || tr('Progress', 'វឌ្ឍនភាព')"
     >
       <div 
         class="h-full rounded-full transition-all duration-1000 ease-out relative"
@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { ref, computed, onMounted, watch } from 'vue'
 
 const props = defineProps({
@@ -39,7 +40,7 @@ const props = defineProps({
   },
   label: {
     type: String,
-    default: 'Progress'
+    default: ''
   },
   showLabel: {
     type: Boolean,

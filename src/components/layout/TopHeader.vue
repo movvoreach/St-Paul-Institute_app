@@ -1,18 +1,18 @@
 <template>
   <header class="relative z-30 flex-shrink-0 border-b border-slate-200 bg-white">
-    <div class="flex h-16 w-full items-center gap-3 px-4 sm:px-6 xl:px-10">
+    <div class="flex h-16 w-full items-center gap-1 px-3 sm:gap-3 sm:px-6 xl:px-10">
       <!-- Mobile menu toggle -->
-      <button @click="$emit('toggle-mobile')" class="rounded-xl p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 xl:hidden" aria-label="Open navigation">
+      <button @click="$emit('toggle-mobile')" class="rounded-xl p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 xl:hidden" :aria-label="tr('Open navigation', 'បើកម៉ឺនុយ')">
         <MenuIcon class="h-5 w-5" />
       </button>
 
       <!-- Logo -->
-      <router-link to="/student/dashboard" class="flex shrink-0 items-center pr-2 lg:pr-4" aria-label="Dashboard">
-        <img src="/images/SPI-logo-landscape.png" alt="St. Paul Institute" class="h-9 w-auto sm:h-11" />
+      <router-link to="/student/dashboard" class="flex shrink-0 items-center sm:pr-2 lg:pr-4" :aria-label="tr('Dashboard', 'ផ្ទាំងគ្រប់គ្រង')">
+        <img src="/images/SPI-logo-landscape.png" alt="St. Paul Institute" class="h-7 w-auto sm:h-11" />
       </router-link>
 
       <!-- Main nav (same row) -->
-      <nav class="hidden h-full min-w-0 flex-1 items-stretch gap-1 xl:flex" aria-label="Student navigation">
+      <nav class="hidden h-full min-w-0 flex-1 items-stretch gap-1 xl:flex" :aria-label="tr('Student navigation', 'ម៉ឺនុយនិស្សិត')">
         <router-link v-for="item in primaryItems" :key="item.href" :to="item.href"
           class="group relative inline-flex shrink-0 items-center px-3 text-base font-bold transition-colors"
           :class="isActive(item.href) ? 'text-brand-700' : 'text-slate-600 hover:text-slate-900'">
@@ -53,16 +53,16 @@
               class="absolute right-0 top-full z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-lg border border-slate-200 bg-white p-2 shadow-[0_8px_24px_rgba(15,23,42,0.16)]">
               <div class="relative">
                 <SearchIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input ref="searchInput" v-model="searchQuery" type="search" :placeholder="km ? 'ស្វែងរកវគ្គសិក្សា...' : 'Search courses'" aria-label="Search courses" @keydown.esc="showSearch = false"
+                <input ref="searchInput" v-model="searchQuery" type="search" :placeholder="km ? 'ស្វែងរកវគ្គសិក្សា...' : 'Search courses'" :aria-label="tr('Search courses', 'ស្វែងរកវគ្គសិក្សា')" @keydown.esc="showSearch = false"
                   class="h-10 w-full rounded-md border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-500 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/15" />
               </div>
             </form>
           </Transition>
         </div>
 
-        <LanguageSwitcher />
+        <LanguageSwitcher compact />
 
-        <button @click="ui.toggleTheme()" :aria-label="ui.isDark ? 'Switch to light mode' : 'Switch to dark mode'" :title="ui.isDark ? 'Light mode' : 'Dark mode'"
+        <button @click="ui.toggleTheme()" :aria-label="ui.isDark ? tr('Switch to light mode', 'ប្តូរទៅផ្ទៃភ្លឺ') : tr('Switch to dark mode', 'ប្តូរទៅផ្ទៃងងឹត')" :title="ui.isDark ? tr('Light mode', 'ផ្ទៃភ្លឺ') : tr('Dark mode', 'ផ្ទៃងងឹត')"
           class="group relative h-10 w-10 overflow-hidden rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600">
           <SunIcon class="absolute inset-0 m-auto h-5 w-5 transition-all duration-500" :class="ui.isDark ? 'scale-100 opacity-100 text-amber-400' : 'rotate-90 scale-0 opacity-0'" />
           <MoonIcon class="absolute inset-0 m-auto h-5 w-5 transition-all duration-500" :class="ui.isDark ? '-rotate-90 scale-0 opacity-0' : 'scale-100 opacity-100'" />
@@ -71,7 +71,7 @@
         <!-- Notifications -->
         <div class="relative" ref="notifMenuRef">
           <button @click="toggleNotifications" :title="km ? 'ការជូនដំណឹង' : 'Notifications'"
-            :aria-label="`Notifications${badgeCount ? `, ${badgeCount} new` : ''}`" :aria-expanded="showNotifications"
+            :aria-label="`${tr('Notifications', 'ការជូនដំណឹង')}${badgeCount ? `, ${badgeCount} ${tr('new', 'ថ្មី')}` : ''}`" :aria-expanded="showNotifications"
             class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600">
             <BellIcon class="h-5 w-5" />
             <span v-if="badgeCount" class="absolute right-1 top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white"
@@ -120,7 +120,7 @@
                       <span class="min-w-0">
                         <span class="block truncate text-sm font-semibold text-slate-800 group-hover:text-brand-600">{{ item.title }}</span>
                         <span class="block text-xs" :class="item.overdue ? 'text-rose-600' : 'text-slate-500'">
-                          {{ item.type === 'quiz' ? 'Quiz' : 'Homework' }} · {{ item.overdue ? 'Overdue' : item.due_at ? `Due ${new Date(item.due_at).toLocaleDateString()}` : 'No due date' }}
+                          {{ item.type === 'quiz' ? tr('Quiz', 'តេស្ត') : tr('Homework', 'កិច្ចការ') }} · {{ item.overdue ? tr('Overdue', 'ហួសកំណត់') : item.due_at ? `${tr('Due', 'កំណត់')} ${dateOnly(item.due_at)}` : tr('No due date', 'គ្មានកាលកំណត់') }}
                         </span>
                       </span>
                     </router-link>
@@ -138,7 +138,7 @@
 
         <!-- Avatar menu -->
         <div class="relative" ref="userMenuRef">
-          <button @click="showUserMenu = !showUserMenu" type="button" aria-haspopup="true" :aria-expanded="showUserMenu" aria-label="Account menu"
+          <button @click="showUserMenu = !showUserMenu" type="button" aria-haspopup="true" :aria-expanded="showUserMenu" :aria-label="tr('Account menu', 'ម៉ឺនុយគណនី')"
             class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-900 text-sm font-bold text-white ring-offset-2 transition hover:ring-2 hover:ring-brand-500"
             :class="showUserMenu ? 'ring-2 ring-brand-500' : ''">
             <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="h-full w-full object-cover">
@@ -153,7 +153,7 @@
                   <span v-else>{{ userInitial }}</span>
                 </span>
                 <span class="min-w-0">
-                  <span class="block truncate font-bold text-slate-900 group-hover:text-brand-600">{{ authStore.user?.name || 'Student' }}</span>
+                  <span class="block truncate font-bold text-slate-900 group-hover:text-brand-600">{{ authStore.user?.name || tr('Student', 'និស្សិត') }}</span>
                   <span class="block truncate text-xs text-slate-500">{{ authStore.user?.email }}</span>
                 </span>
               </router-link>
@@ -181,6 +181,7 @@
 </template>
 
 <script setup>
+import { tr, dateOnly } from '@/utils/tr'
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'

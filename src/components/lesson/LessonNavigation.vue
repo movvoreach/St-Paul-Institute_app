@@ -21,7 +21,7 @@
 
     <button type="button" :disabled="!hasNext" @click="$emit('next')"
       class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300">
-      {{ km ? 'មេរៀនបន្ទាប់' : 'Next lesson' }} <ChevronRightIcon class="h-4 w-4" aria-hidden="true" />
+      {{ nextLabel }} <ChevronRightIcon class="h-4 w-4" aria-hidden="true" />
     </button>
   </div>
 </template>
@@ -32,6 +32,7 @@ import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, CheckCircleIcon } from 'l
 import { useLangStore } from '@/stores/lang'
 
 defineProps({
+  nextLabel: { type: String, required: true },
   completionRequired: { type: Boolean, default: false },
   isSaving: { type: Boolean, default: false },
   hasPrevious: { type: Boolean, default: false },

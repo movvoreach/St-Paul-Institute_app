@@ -1,3 +1,4 @@
+import { tr } from '@/utils/tr'
 import { defineStore } from 'pinia'
 import { apiMessage } from '@/utils/errors'
 import * as lessons from '@/services/lessons'
@@ -24,19 +25,19 @@ export const useLearningStore = defineStore('learning', {
         this.lessons = lessonResponse.data.data || []
         this.progress = progressResponse.data.data || {}
         if (!this.lessons.some(lesson => String(lesson.id) === String(lessonId))) {
-          throw new Error(this.lessons.length ? 'This lesson does not belong to this course.' : 'No lessons are available for this course yet.')
+          throw new Error(this.lessons.length ? tr('This lesson does not belong to this course.', 'មេរៀននេះមិនមែនជារបស់វគ្គនេះទេ។') : tr('No lessons are available for this course yet.', 'វគ្គនេះមិនទាន់មានមេរៀនទេ។'))
         }
         const response = await lessons.getLesson(lessonId)
         if (version !== this.loadVersion) return
         this.currentLesson = response.data.data
         // Recording "started" is best-effort: a failure here must not hide the lesson.
         progress.startLesson(lessonId).catch(error => {
-          if (version === this.loadVersion && error.response?.status === 403) this.error = error.response.data?.message || 'Enrol in this course to save your progress.'
+          if (version === this.loadVersion && error.response?.status === 403) this.error = error.response.data?.message || tr('Enrol in this course to save your progress.', 'សូមចុះឈ្មោះក្នុងវគ្គនេះ ដើម្បីរក្សាទុកវឌ្ឍនភាព។')
         })
       } catch (error) {
         if (version !== this.loadVersion) return
         this.currentLesson = null
-        this.error = error.isAxiosError ? apiMessage(error, 'Unable to load this lesson.') : (error.message || 'Unable to load this lesson.')
+        this.error = error.isAxiosError ? apiMessage(error, tr('Unable to load this lesson.', 'មិនអាចផ្ទុកមេរៀននេះបានទេ។')) : (error.message || tr('Unable to load this lesson.', 'មិនអាចផ្ទុកមេរៀននេះបានទេ។'))
       } finally {
         if (version === this.loadVersion) this.isLoading = false
       }
@@ -53,7 +54,7 @@ export const useLearningStore = defineStore('learning', {
         if (String(this.courseId) === String(courseId)) this.progress = response.data.data
         return true
       } catch (error) {
-        this.error = apiMessage(error, 'Unable to save lesson completion. Please try again.')
+        this.error = apiMessage(error, tr('Unable to save lesson completion. Please try again.', 'មិនអាចរក្សាទុកការបញ្ចប់មេរៀន។ សូមព្យាយាមម្តងទៀត។'))
         return false
       } finally {
         this.isCompleting = false

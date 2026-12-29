@@ -1,30 +1,30 @@
 <template>
   <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-150" leave-to-class="opacity-0">
-    <div v-if="isOpen" class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+    <div v-if="isOpen" class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" :aria-label="tr('Navigation', 'ម៉ឺនុយ')">
       <div class="absolute inset-0 bg-slate-900/60" @click="$emit('close')"></div>
 
       <div class="relative flex h-full w-full max-w-xs flex-col bg-white text-slate-800 shadow-2xl">
         <!-- User -->
-        <div class="flex items-center gap-3 border-b border-slate-200 bg-slate-50 p-4">
-          <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-900 font-bold text-white">
+        <div class="flex items-center gap-3 mx-3 mt-4 rounded-2xl bg-gradient-to-r from-[#0c1e5b] to-[#20498c] p-3">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/15 ring-2 ring-blue-200 font-bold text-white">
             <img v-if="authStore.user?.avatar" :src="authStore.user.avatar" alt="" class="h-full w-full object-cover">
             <span v-else>{{ (authStore.user?.name || 'S').charAt(0).toUpperCase() }}</span>
           </span>
           <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-bold text-slate-900">{{ authStore.user?.name || 'Student' }}</p>
-            <p class="truncate text-xs text-slate-500">{{ authStore.user?.email }}</p>
+            <p class="truncate text-sm font-bold leading-6 text-white">{{ authStore.user?.name || tr('Student', 'និស្សិត') }}</p>
+            <p class="truncate text-xs text-blue-100">{{ authStore.user?.email }}</p>
           </div>
-          <button @click="$emit('close')" class="rounded-full p-2 text-slate-500 hover:bg-slate-200" aria-label="Close menu">
+          <button @click="$emit('close')" class="rounded-xl bg-white/10 p-2 text-white hover:bg-white/20" :aria-label="tr('Close menu', 'បិទម៉ឺនុយ')">
             <XIcon class="h-5 w-5" />
           </button>
         </div>
 
         <!-- Links -->
-        <nav class="flex-1 overflow-y-auto py-2">
+        <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
           <router-link v-for="item in items" :key="item.href" :to="item.href" @click="$emit('close')"
-            class="flex items-center gap-3 border-l-[3px] px-4 py-3 text-sm transition-colors"
-            :class="isActive(item.href) ? 'border-brand-600 bg-brand-50 font-bold text-brand-700' : 'border-transparent text-slate-700 hover:bg-slate-50'">
-            <component :is="item.icon" class="h-4.5 w-4.5" :class="isActive(item.href) ? 'text-brand-600' : 'text-slate-400'" />
+            class="flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm leading-7 transition-colors focus-visible:ring-2 focus-visible:ring-blue-500"
+            :class="isActive(item.href) ? 'bg-[#163e89] font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-blue-50'">
+            <component :is="item.icon" class="h-5 w-5 shrink-0" :class="isActive(item.href) ? 'text-white' : 'text-slate-500'" />
             {{ item.name }}
           </router-link>
         </nav>
@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import LogoutConfirm from '@/components/common/LogoutConfirm.vue'

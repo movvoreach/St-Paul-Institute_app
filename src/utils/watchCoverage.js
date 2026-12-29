@@ -1,6 +1,5 @@
 // Merge overlapping playback intervals so replaying a section only counts once.
-export function watchCoverage() {
-  const ranges = []
+export function watchCoverage(ranges = []) {
   return (start, end, duration) => {
     if (!(end > start && start >= 0 && Number.isFinite(duration) && duration > 0)) return 0
     let i = 0

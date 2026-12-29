@@ -19,13 +19,6 @@
       </router-link>
     </nav>
 
-    <div v-if="!ui.sidebarCollapsed" class="mt-4 rounded-2xl bg-[#0c1e5b] p-4 text-white">
-      <div class="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/10"><GraduationCapIcon class="h-4 w-4" /></div>
-      <p class="text-sm font-semibold">Keep learning</p>
-      <p class="mt-1 text-xs leading-5 text-blue-100/75">Your courses and progress are ready whenever you are.</p>
-      <router-link to="/student/courses" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-blue-100">My learning <ArrowUpRightIcon class="h-3.5 w-3.5" /></router-link>
-    </div>
-
     <div class="mt-4 flex items-center gap-3 border-t border-slate-100 px-2 pt-4" :class="ui.sidebarCollapsed ? 'justify-center px-0' : ''">
       <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-xs font-bold text-slate-600">
         <img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" class="h-full w-full object-cover" />
@@ -45,7 +38,7 @@ import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { useStudentNav } from './studentNav'
-import { ArrowUpRightIcon, GraduationCapIcon, Settings2Icon } from 'lucide-vue-next'
+import { Settings2Icon } from 'lucide-vue-next'
 
 const auth = useAuthStore()
 const ui = useUiStore()

@@ -1,3 +1,4 @@
+import { tr } from '@/utils/tr'
 import { defineStore } from 'pinia'
 import * as authService from '@/services/auth'
 import { setToken, setUser, removeToken, removeUser, getUser, getToken, setRemember } from '@/utils/auth'
@@ -52,7 +53,7 @@ export const useAuthStore = defineStore('auth', {
         return true
       } catch (err) {
         this.fieldErrors = fieldErrors(err)
-        this.error = apiMessage(err, 'Login failed')
+        this.error = apiMessage(err, tr('Login failed', 'ចូលមិនបាន'))
         return false
       } finally {
         this.isLoading = false
@@ -74,7 +75,7 @@ export const useAuthStore = defineStore('auth', {
         return { pending: false }
       } catch (err) {
         this.fieldErrors = fieldErrors(err)
-        this.error = apiMessage(err, 'Registration failed')
+        this.error = apiMessage(err, tr('Registration failed', 'ចុះឈ្មោះមិនបាន'))
         return false
       } finally {
         this.isLoading = false

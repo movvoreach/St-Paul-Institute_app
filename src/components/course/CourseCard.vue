@@ -36,7 +36,7 @@
 
       <!-- Progress -->
       <div v-if="showProgress" class="mt-auto pt-3">
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress">
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" :aria-label="tr('Course progress', 'វឌ្ឍនភាពវគ្គសិក្សា')">
           <div class="h-full rounded-full transition-all duration-700" :class="progress >= 100 ? 'bg-emerald-600' : 'bg-brand-600'" :style="{ width: `${progress}%` }"></div>
         </div>
         <div class="mt-1.5 flex items-center justify-between text-xs">
@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { computed, ref, watch } from 'vue'
 import { PlayIcon, CheckIcon } from 'lucide-vue-next'
 import { formatDuration } from '@/utils/format'
@@ -74,7 +75,7 @@ const fallbackImages = {
   'Database Systems': '/images/photo-1544383835-bda2bc66a55d.jpg',
 }
 
-const title = computed(() => props.course.title || props.course.course_name || 'Course')
+const title = computed(() => props.course.title || props.course.course_name || tr('Course', 'វគ្គសិក្សា'))
 const category = computed(() => typeof props.course.category === 'object' ? props.course.category?.category_name || props.course.category?.name || '' : props.course.category || '')
 const progress = computed(() => Math.round(Number(props.course.progress || 0)))
 const isFree = computed(() => props.course.price !== undefined && Number(props.course.price) === 0)

@@ -1,5 +1,9 @@
 <template>
   <div class="space-y-6 text-slate-800">
+    <div v-if="lesson" class="flex items-center justify-between rounded-xl bg-blue-50 p-3 text-blue-800">
+      <strong>{{ km ? 'វេទិកាមេរៀន' : 'Lesson discussion' }} #{{ lesson }}</strong>
+      <button class="underline" @click="lesson = null; page = 1; syncUrl(); load()">{{ km ? 'គ្រប់មេរៀន' : 'All lessons' }}</button>
+    </div>
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-3xl font-bold">{{ km ? 'វេទិកាពិភាក្សា' : 'Discussions' }}</h1>
@@ -11,7 +15,7 @@
     <!-- Filters -->
     <div class="card flex flex-wrap items-end gap-3 p-4">
       <label class="min-w-[200px] flex-1 text-xs font-semibold text-slate-500">{{ km ? 'វគ្គសិក្សា' : 'Course' }}
-        <select v-model="filters.course_id" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-600 focus:outline-none">
+        <select v-model="filters.course_id" :disabled="!!lesson" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-600 focus:outline-none">
           <option value="">{{ km ? 'វគ្គទាំងអស់របស់ខ្ញុំ' : 'All my courses' }}</option>
           <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</option>
         </select>
@@ -92,7 +96,7 @@
             </label>
           </div>
           <label class="mt-4 block text-sm font-semibold">{{ km ? 'វគ្គសិក្សា' : 'Course' }}
-            <select v-model="form.course_id" required class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+            <select v-model="form.course_id" :disabled="!!lesson" required class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
               <option v-for="c in postableCourses" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</option>
             </select>
           </label>
@@ -106,6 +110,7 @@
           </label>
           <p v-if="formError" role="alert" class="mt-3 text-sm text-rose-600">{{ formError }}</p>
           <div class="mt-6 flex justify-end gap-2">
+            <AutoFillButton kind="discussion" :model-value="form" :courses="postableCourses" :disabled="saving" />
             <AppButton variant="secondary" @click="showNew = false">{{ km ? 'បោះបង់' : 'Cancel' }}</AppButton>
             <AppButton type="submit" :loading="saving">{{ km ? 'បង្ហោះ' : 'Post' }}</AppButton>
           </div>
@@ -116,6 +121,8 @@
 </template>
 
 <script setup>
+import { tr, dateOnly, timeAgo } from '@/utils/tr'
+import AutoFillButton from '@/components/common/AutoFillButton.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { PlusIcon, SearchIcon, HelpCircleIcon, MessageSquareIcon, MessagesSquareIcon, CheckCircle2Icon, PinIcon, LockIcon } from 'lucide-vue-next'
@@ -139,6 +146,7 @@ const tabs = [
 
 const courses = ref([]), posts = ref([]), meta = ref({ current_page: 1, last_page: 1 })
 const loading = ref(true), error = ref(''), page = ref(1), search = ref(String(route.query.q || ''))
+const lesson = ref(Number(route.query.lesson) || null)
 const filters = reactive({ course_id: route.query.course_id ? Number(route.query.course_id) : '', state: String(route.query.state || '') })
 const postableCourses = computed(() => courses.value.filter(c => c.can_post))
 
@@ -149,28 +157,28 @@ const badge = b => (b === 'admin' ? (km.value ? 'អ្នកគ្រប់គ�
 const ago = iso => {
   if (!iso) return ''
   const s = (Date.now() - new Date(iso).getTime()) / 1000
-  const rtf = new Intl.RelativeTimeFormat(km.value ? 'km' : 'en', { numeric: 'auto' })
-  if (s < 60) return rtf.format(-Math.round(s), 'second')
-  if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute')
-  if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour')
-  if (s < 2592000) return rtf.format(-Math.round(s / 86400), 'day')
-  return new Date(iso).toLocaleDateString()
+  if (s < 60) return timeAgo(Math.round(s), 'second')
+  if (s < 3600) return timeAgo(Math.round(s / 60), 'minute')
+  if (s < 86400) return timeAgo(Math.round(s / 3600), 'hour')
+  if (s < 2592000) return timeAgo(Math.round(s / 86400), 'day')
+  return dateOnly(iso)
 }
 
 const load = async () => {
   loading.value = true; error.value = ''
   try {
     const params = { page: page.value, per_page: 10 }
+    if (lesson.value) params.content_lesson_id = lesson.value
     if (filters.course_id) params.course_id = filters.course_id
     if (filters.state) params.state = filters.state
     if (search.value.trim()) params.q = search.value.trim()
     const { data } = await getDiscussions(params)
     posts.value = data.data; meta.value = data.meta
-  } catch (err) { error.value = apiMessage(err, 'Unable to load discussions.') }
+  } catch (err) { error.value = apiMessage(err, tr('Unable to load discussions.', 'មិនអាចផ្ទុកការពិភាក្សាបានទេ។')) }
   finally { loading.value = false }
 }
 
-const syncUrl = () => router.replace({ query: { ...(filters.course_id && { course_id: filters.course_id }), ...(filters.state && { state: filters.state }), ...(search.value.trim() && { q: search.value.trim() }) } })
+const syncUrl = () => router.replace({ query: { lesson: lesson.value || undefined, ...(filters.course_id && { course_id: filters.course_id }), ...(filters.state && { state: filters.state }), ...(search.value.trim() && { q: search.value.trim() }) } })
 
 let debounce
 watch(search, () => { clearTimeout(debounce); debounce = setTimeout(() => { page.value = 1; syncUrl(); load() }, 350) })
@@ -185,12 +193,12 @@ const openNew = () => {
 const submitNew = async () => {
   saving.value = true; formError.value = ''
   try {
-    const { data } = await createDiscussion({ ...form })
+    const { data } = await createDiscussion({ ...form, content_lesson_id: lesson.value || undefined })
     toast.success(km.value ? 'បានបង្ហោះ' : 'Posted', km.value ? 'គ្រូរបស់អ្នកនឹងទទួលបានការជូនដំណឹង។' : 'Your teacher has been notified.')
     showNew.value = false
     Object.assign(form, { title: '', body: '' })
     router.push(`/student/discussions/${data.data.id}`)
-  } catch (err) { formError.value = apiMessage(err, 'Could not post.') }
+  } catch (err) { formError.value = apiMessage(err, tr('Could not post.', 'បង្ហោះមិនបាន។')) }
   finally { saving.value = false }
 }
 

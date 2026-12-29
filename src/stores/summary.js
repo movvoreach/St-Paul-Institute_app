@@ -1,3 +1,4 @@
+import { tr } from '@/utils/tr'
 import { defineStore } from 'pinia'
 import { getLearningSummary } from '@/services/learning'
 import { apiMessage } from '@/utils/errors'
@@ -19,7 +20,7 @@ export const useSummaryStore = defineStore('summary', {
         this.data = (await getLearningSummary()).data.data
         this.loadedAt = Date.now()
       } catch (error) {
-        this.error = apiMessage(error, 'Unable to load your learning summary.')
+        this.error = apiMessage(error, tr('Unable to load your learning summary.', 'មិនអាចផ្ទុកសង្ខេបការសិក្សាបានទេ។'))
       } finally {
         this.isLoading = false
       }

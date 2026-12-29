@@ -1,12 +1,12 @@
 <template>
   <section class="rounded-2xl border border-slate-200 bg-white p-6">
-    <h2 class="text-lg font-semibold text-slate-900">{{ type === 'quiz' ? 'Quizzes for this course' : 'Homework for this course' }}</h2>
+    <h2 class="text-lg font-semibold text-slate-900">{{ type === 'quiz' ? tr('Quizzes for this course', 'តេស្តសម្រាប់វគ្គនេះ') : tr('Homework for this course', 'កិច្ចការសម្រាប់វគ្គនេះ') }}</h2>
     <p class="mt-1 text-sm text-slate-500">
-      {{ type === 'quiz' ? 'Pass all published course quizzes to complete this lesson automatically.' : 'Submit all published course assignments to complete this lesson automatically.' }}
+      {{ type === 'quiz' ? tr('Pass all published course quizzes to complete this lesson automatically.', 'ប្រឡងជាប់តេស្តទាំងអស់ក្នុងវគ្គ ដើម្បីបញ្ចប់មេរៀននេះដោយស្វ័យប្រវត្តិ។') : tr('Submit all published course assignments to complete this lesson automatically.', 'ប្រគល់កិច្ចការទាំងអស់ក្នុងវគ្គ ដើម្បីបញ្ចប់មេរៀននេះដោយស្វ័យប្រវត្តិ។') }}
     </p>
-    <p v-if="loading" class="mt-4 text-sm text-slate-500">Loading…</p>
-    <p v-else-if="error" role="alert" class="mt-4 text-sm text-rose-700">{{ error }} <button class="underline" @click="load">Try again</button></p>
-    <p v-else-if="!items.length" class="mt-4 text-sm text-slate-500">Your teacher has not published any {{ type === 'quiz' ? 'quizzes' : 'homework' }} for this course yet.</p>
+    <p v-if="loading" class="mt-4 text-sm text-slate-500">{{ tr('Loading…', 'កំពុងផ្ទុក…') }}</p>
+    <p v-else-if="error" role="alert" class="mt-4 text-sm text-rose-700">{{ error }} <button class="underline" @click="load">{{ tr('Try again', 'ព្យាយាមម្តងទៀត') }}</button></p>
+    <p v-else-if="!items.length" class="mt-4 text-sm text-slate-500">{{ type === 'quiz' ? tr('Your teacher has not published any quizzes for this course yet.', 'គ្រូមិនទាន់បានដាក់តេស្តសម្រាប់វគ្គនេះទេ។') : tr('Your teacher has not published any homework for this course yet.', 'គ្រូមិនទាន់បានដាក់កិច្ចការសម្រាប់វគ្គនេះទេ។') }}</p>
     <ul v-else class="mt-4 divide-y divide-slate-100">
       <li v-for="item in items" :key="item.id">
         <router-link :to="type === 'quiz' ? `/student/quiz/${item.id}` : `/student/homework/${item.id}`" class="group flex items-center justify-between gap-4 py-3">
@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+import { tr, dateTime } from '@/utils/tr'
 import { ref, watch } from 'vue'
 import { getQuizzes } from '@/services/quizzes'
 import { getHomeworkList } from '@/services/homework'
@@ -50,8 +51,8 @@ const state = item => props.type === 'quiz'
   ? (item.passed ? 'passed' : item.attempts_count ? 'tried' : 'todo')
   : item.state
 const detail = item => props.type === 'quiz'
-  ? `${item.question_count} questions · ${item.time_limit_minutes} min${item.best_percent != null ? ` · best ${item.best_percent}%` : ''}`
-  : item.due_at ? `Due ${new Date(item.due_at).toLocaleString()}` : 'No due date'
+  ? `${item.question_count} ${tr('questions', 'សំណួរ')} · ${item.time_limit_minutes} ${tr('min', 'នាទី')}${item.best_percent != null ? ` · ${tr('best', 'ល្អបំផុត')} ${item.best_percent}%` : ''}`
+  : item.due_at ? `${tr('Due', 'កំណត់')} ${dateTime(item.due_at)}` : tr('No due date', 'គ្មានកាលកំណត់')
 
 watch(() => [props.courseId, props.type], load, { immediate: true })
 </script>

@@ -32,7 +32,7 @@
 
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <!-- Month -->
-      <section class="card p-4 sm:p-5" aria-label="Month view">
+      <section class="card p-4 sm:p-5" :aria-label="tr('Month view', 'មើលតាមខែ')">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1">
             <button class="nav" @click="shift(-1)" :aria-label="km ? 'ខែមុន' : 'Previous month'"><ChevronLeftIcon class="h-4 w-4" /></button>
@@ -125,6 +125,7 @@
 </template>
 
 <script setup>
+import { tr, dateText } from '@/utils/tr'
 import { computed, defineComponent, h, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-vue-next'
@@ -135,7 +136,6 @@ import { apiMessage } from '@/utils/errors'
 
 const route = useRoute(), router = useRouter()
 const km = computed(() => useLangStore().isKhmer)
-const locale = computed(() => (km.value ? 'km-KH' : 'en-GB'))
 
 const pad = n => String(n).padStart(2, '0')
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -151,9 +151,9 @@ const semesters = computed(() => meta.years
   .filter(y => !filters.academic_year_id || y.id === filters.academic_year_id)
   .flatMap(y => y.semesters.map(s => ({ ...s, label: `${y.name} · ${s.name}` }))))
 
-const weekdays = computed(() => Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale.value, { weekday: 'short' })))
-const monthLabel = computed(() => cursor.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }))
-const dayLabel = d => new Date(d + 'T00:00:00').toLocaleDateString(locale.value, { weekday: 'long', day: 'numeric', month: 'long' })
+const weekdays = computed(() => Array.from({ length: 7 }, (_, i) => dateText(new Date(2024, 0, 1 + i), { weekday: 'short' })))
+const monthLabel = computed(() => dateText(cursor.value, { month: 'long', year: 'numeric' }))
+const dayLabel = d => dateText(new Date(d + 'T00:00:00'), { weekday: 'long', day: 'numeric', month: 'long' })
 
 // Grid: Monday-first, 6 weeks.
 const gridStart = computed(() => { const d = new Date(cursor.value); d.setDate(1 - ((d.getDay() + 6) % 7)); return d })
@@ -185,8 +185,8 @@ const sideItems = computed(() => (selected.value ? items.value.filter(it => it.t
 
 const when = it => {
   const opts = it.all_day ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
-  const s = new Date(it.all_day ? it.start + 'T00:00:00' : it.start).toLocaleString(locale.value, opts)
-  const e = endDay(it) !== startDay(it) ? new Date(endDay(it) + 'T00:00:00').toLocaleDateString(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }) : null
+  const s = dateText(new Date(it.all_day ? it.start + 'T00:00:00' : it.start), opts)
+  const e = endDay(it) !== startDay(it) ? dateText(new Date(endDay(it) + 'T00:00:00'), { day: 'numeric', month: 'short', year: 'numeric' }) : null
   return e ? `${s} — ${e}` : s
 }
 
@@ -198,11 +198,11 @@ const ItemRow = defineComponent({
     return h('button', { type: 'button', class: 'flex w-full items-center gap-3 py-3 text-left hover:bg-slate-50 rounded-lg px-1', onClick: () => emit('open') }, [
       h('span', { class: 'flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-white', style: { background: it.color } }, [
         h('b', { class: 'text-base leading-none' }, d.getDate()),
-        h('small', { class: 'text-[10px] font-semibold uppercase' }, d.toLocaleDateString(locale.value, { month: 'short' })),
+        h('small', { class: 'text-[10px] font-semibold uppercase' }, dateText(d, { month: 'short' })),
       ]),
       h('span', { class: 'min-w-0 flex-1' }, [
         h('span', { class: 'block truncate font-semibold text-slate-800' }, it.title),
-        h('span', { class: 'block truncate text-xs text-slate-500' }, [it.type_label, !it.all_day ? ' · ' + d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' }) : '', it.course ? ' · ' + it.course.code : ''].join('')),
+        h('span', { class: 'block truncate text-xs text-slate-500' }, [it.type_label, !it.all_day ? ' · ' + dateText(d, { hour: '2-digit', minute: '2-digit' }) : '', it.course ? ' · ' + it.course.code : ''].join('')),
       ]),
     ])
   },
@@ -214,7 +214,7 @@ const load = async () => {
     const params = { start: iso(gridStart.value), end: iso(gridEnd.value) }
     Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v })
     items.value = (await getCalendar(params)).data.data
-  } catch (err) { error.value = apiMessage(err, 'Unable to load the calendar.') }
+  } catch (err) { error.value = apiMessage(err, tr('Unable to load the calendar.', 'មិនអាចផ្ទុកប្រតិទិនបានទេ។')) }
   finally { loading.value = false }
 }
 
@@ -231,13 +231,18 @@ watch(() => filters.semester_id, id => {
 })
 watch(() => [filters.academic_year_id, filters.semester_id, filters.type, filters.course_id], load)
 
-onMounted(async () => {
+const loadAll = async () => {
   try {
     const { data } = await getCalendarFilters()
     Object.assign(meta, data)
   } catch { /* filters are optional */ }
   try { upcoming.value = (await getUpcoming(30)).data.data } catch { upcoming.value = [] }
   await load()
+}
+watch(km, loadAll) // event type names come from the server in the chosen language
+
+onMounted(async () => {
+  await loadAll()
   const wanted = route.query.item && items.value.find(i => i.id === route.query.item)
   if (wanted) open(wanted)
 })

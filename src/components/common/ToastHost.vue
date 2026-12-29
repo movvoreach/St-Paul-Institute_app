@@ -16,7 +16,7 @@
               class="mt-2 rounded-full px-3 py-1 text-xs font-bold transition-colors" :class="styles[t.type].action">{{ t.action.label }}</button>
           </div>
         </div>
-        <button @click="toast.dismiss(t.id)" class="absolute right-2 top-2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
+        <button @click="toast.dismiss(t.id)" class="absolute right-2 top-2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700" :aria-label="tr('Close', 'បិទ')">
           <XIcon class="h-4 w-4" />
         </button>
         <!-- time left -->
@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { onUnmounted, reactive, watch } from 'vue'
 import { CheckCircle2Icon, AlertCircleIcon, InfoIcon, AlertTriangleIcon, XIcon } from 'lucide-vue-next'
 import { useToastStore } from '@/stores/toast'

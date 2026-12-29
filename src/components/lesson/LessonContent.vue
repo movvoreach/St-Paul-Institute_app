@@ -1,16 +1,10 @@
 <template>
   <div class="text-slate-800">
-    <div class="mb-6 flex gap-6 overflow-x-auto border-b border-slate-200" role="tablist">
-      <button v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab" @click="activeTab = tab"
-        class="relative shrink-0 pb-3 text-base font-bold transition-colors" :class="activeTab === tab ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'">
-        <FileText v-if="tab === 'Resources' && hasPdf" class="mr-1 inline size-4 text-red-600" aria-hidden="true" />
-        {{ km ? TAB_KM[tab] : tab }}<span v-if="activeTab === tab" class="absolute inset-x-0 bottom-0 h-0.5 bg-current"></span>
-      </button>
-    </div>
+    <h2 class="mb-4 text-lg font-bold text-slate-900">{{ km ? TAB_KM[activeTab] : TAB_EN[activeTab] }}</h2>
     <div v-if="activeTab === 'Overview'" class="max-w-3xl text-[15px] leading-7 text-slate-700">
       <p v-if="lesson.summary" class="mb-5 border-l-4 border-brand-600 bg-white py-2 pl-4 pr-3 text-slate-600">{{ lesson.summary }}</p>
       <div v-if="bodyHtml" ref="bodyRef" v-html="bodyHtml" class="lesson-body" @click="onBodyClick"></div>
-      <p v-else class="text-slate-500">No written content has been added to this lesson.</p>
+      <p v-else class="text-slate-500">{{ tr('No written content has been added to this lesson.', 'មេរៀននេះមិនទាន់មានអត្ថបទទេ។') }}</p>
     </div>
     <div v-else-if="activeTab === 'Resources'" class="space-y-3 text-sm">
       <div v-for="(resource, index) in resources" :key="resource.href" class="flex flex-wrap items-center gap-3">
@@ -28,16 +22,19 @@
         class="h-[65vh] w-full rounded-lg border border-slate-200" referrerpolicy="no-referrer"></iframe>
     </div>
     <div v-else>
-      <label for="lesson-notes" class="text-sm font-medium">Your notes</label>
-      <textarea id="lesson-notes" v-model="personalNotes" rows="6" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-[#0568a0]" placeholder="Write your notes here…"></textarea>
+      <label for="lesson-notes" class="text-sm font-medium">{{ tr('Your notes', 'កំណត់ចំណាំរបស់អ្នក') }}</label>
+      <textarea id="lesson-notes" v-model="personalNotes" rows="6" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-[#0568a0]" :placeholder="tr('Write your notes here…', 'សរសេរកំណត់ចំណាំនៅទីនេះ…')"></textarea>
       <div class="mt-3 flex flex-wrap justify-between gap-3 text-xs text-slate-500">
-        <span>{{ noteStatus }}</span>
-        <button @click="exportNotes" class="text-[#0568a0] font-semibold">Export Markdown</button>
+        <span>{{ tr(noteStatus) }}</span>
+        <button class="font-semibold text-blue-700" @click="saveAccount">{{ km ? 'រក្សាទុកក្នុងគណនី' : 'Save to account' }}</button>
+        <button @click="exportNotes" class="text-[#0568a0] font-semibold">{{ tr('Export Markdown', 'ទាញយកជា Markdown') }}</button>
       </div>
     </div>
   </div>
 </template>
 <script setup>
+import { tr } from '@/utils/tr'
+import api from '@/services/api'
 import { lessonResources } from '@/utils/lessonResources'
 import { FileText } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -48,7 +45,6 @@ const props = defineProps({ lesson: { type: Object, required: true } })
 const auth = useAuthStore()
 const activeTab = defineModel('activeTab', { default: 'Overview' })
 const resources = computed(() => lessonResources(props.lesson))
-const hasPdf = computed(() => resources.value.some(file => file.isPdf))
 const preview = ref('')
 watch(resources, files => {
   preview.value = files.find(file => file.isPdf)?.href || ''
@@ -58,10 +54,11 @@ watch([activeTab, tabs], () => {
   if (!tabs.value.includes(activeTab.value)) activeTab.value = 'Overview'
 }, { immediate: true })
 const km = computed(() => useLangStore().isKhmer)
-const TAB_KM = { Overview: 'ទិដ្ឋភាពទូទៅ', Resources: 'ឯកសារ', Notes: 'កំណត់ចំណាំ' }
+const TAB_EN = { Overview: 'Reading', Resources: 'Resources', Notes: 'My notes' }
+const TAB_KM = { Overview: 'អានមេរៀន', Resources: 'ឯកសារ', Notes: 'កំណត់ចំណាំ' }
 
 const personalNotes = ref('')
-const noteStatus = ref('Notes are saved on this device.')
+const noteStatus = ref(['Notes are saved on this device.', 'កំណត់ចំណាំត្រូវបានរក្សាទុកក្នុងឧបករណ៍នេះ។'])
 // Sanitised: lesson text may be HTML or Markdown written by teachers.
 const bodyHtml = computed(() => renderLessonBody(props.lesson.content || props.lesson.body))
 // Give every code block a "Copy" button (added after v-html renders).
@@ -71,24 +68,37 @@ watch([() => bodyHtml.value, activeTab], async () => {
   bodyRef.value?.querySelectorAll('pre').forEach(pre => {
     if (pre.parentElement?.classList.contains('code-block')) return
     const wrap = document.createElement('div'); wrap.className = 'code-block'
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'code-copy'; btn.textContent = 'Copy'
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'code-copy'; btn.textContent = tr('Copy', 'ចម្លង')
     pre.replaceWith(wrap); wrap.append(btn, pre)
   })
 }, { immediate: true })
 const onBodyClick = async event => {
   const btn = event.target.closest?.('.code-copy')
   if (!btn) return
-  try { await navigator.clipboard.writeText(btn.nextElementSibling?.innerText || ''); btn.textContent = 'Copied ✓' }
-  catch { btn.textContent = 'Copy failed' }
-  setTimeout(() => { btn.textContent = 'Copy' }, 1500)
+  try { await navigator.clipboard.writeText(btn.nextElementSibling?.innerText || ''); btn.textContent = tr('Copied ✓', 'បានចម្លង ✓') }
+  catch { btn.textContent = tr('Copy failed', 'ចម្លងមិនបាន') }
+  setTimeout(() => { btn.textContent = tr('Copy', 'ចម្លង') }, 1500)
 }
 const key = computed(() => `spi-notes:${auth.user?.id}:${props.lesson.id}`)
-watch(key, () => {
+async function saveAccount() {
+  const original = key.value
+  try {
+    await api.put('/lessons/'+props.lesson.id+'/journal', {notes:personalNotes.value})
+    if (key.value === original) noteStatus.value = ['Saved to account.', 'បានរក្សាទុកក្នុងគណនី។']
+  } catch { if (key.value === original) noteStatus.value = ['Account save failed. Check connection and 10,000 character limit.', 'រក្សាទុកក្នុងគណនីមិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត និងកុំឲ្យលើស 10,000 តួអក្សរ។'] }
+}
+watch(key, async current => {
 
-  try { personalNotes.value = localStorage.getItem(key.value) || '' } catch { personalNotes.value = ''; noteStatus.value = 'Local storage is unavailable.' }
+  try { personalNotes.value = localStorage.getItem(key.value) || '' } catch { personalNotes.value = ''; noteStatus.value = ['Local storage is unavailable.', 'ឧបករណ៍នេះមិនអាចរក្សាទុកទិន្នន័យបានទេ។'] }
+  if (!personalNotes.value) {
+    try {
+      const {data} = await api.get('/lessons/'+props.lesson.id+'/journal')
+      if (current === key.value && !personalNotes.value && data.notes) personalNotes.value = data.notes
+    } catch { if (current === key.value) noteStatus.value = ['Account notes unavailable.', 'មិនអាចទាញកំណត់ចំណាំពីគណនីបានទេ។'] }
+  }
 }, { immediate: true, flush: 'sync' })
 watch(personalNotes, value => {
-  try { localStorage.setItem(key.value, value); noteStatus.value = 'Notes saved on this device.' } catch { noteStatus.value = 'Unable to save notes on this device.' }
+  try { localStorage.setItem(key.value, value); noteStatus.value = ['Notes saved on this device.', 'បានរក្សាទុកក្នុងឧបករណ៍នេះ។'] } catch { noteStatus.value = ['Unable to save notes on this device.', 'មិនអាចរក្សាទុកក្នុងឧបករណ៍នេះបានទេ។'] }
 }, { flush: 'sync' })
 const exportNotes = () => {
   const url = URL.createObjectURL(new Blob([`# ${props.lesson.title}\n\n${personalNotes.value}`], { type: 'text/markdown;charset=utf-8' }))

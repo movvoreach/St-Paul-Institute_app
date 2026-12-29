@@ -11,7 +11,7 @@
       v-show="showButton"
       @click="scrollToTop"
       type="button"
-      aria-label="Scroll to top"
+      :aria-label="tr('Scroll to top', 'ឡើងទៅលើ')"
       class="fixed bottom-6 right-6 z-50 w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[#0c1e5b] hover:bg-[#07133b] text-white shadow-xl flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 border border-white/10"
     >
       <ChevronUpIcon class="w-5 h-5 stroke-[2.5]" />
@@ -20,6 +20,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { ChevronUpIcon } from 'lucide-vue-next'
 

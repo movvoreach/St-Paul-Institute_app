@@ -72,7 +72,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.course-list { flex: none; padding: 16px; border: 1px solid #dedede; border-radius: 6px; background: #f6f6f6; box-shadow: inset 0 1px 3px #0000000d; color: #006da4; font-size: 15px; line-height: 1.55; }
+.course-list { flex: none; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: inset 0 1px 3px #0000000d; color: #006da4; font-size: 15px; line-height: 1.55; }
 header, button, a { display: flex; align-items: center; gap: 6px; }
 header { color: #68727b; margin-bottom: 8px; }
 h3 { flex: 1; font-size: 16px; font-weight: 700; text-transform: uppercase; }

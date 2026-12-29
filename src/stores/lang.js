@@ -2,7 +2,9 @@
 import { ref, computed } from 'vue'
 
 export const useLangStore = defineStore('lang', () => {
-  const currentLang = ref(localStorage.getItem('learncore_lang') || 'km')
+  const savedLang = () => { try { return localStorage.getItem('learncore_lang') } catch { return null } }
+  const currentLang = ref(savedLang() === 'en' ? 'en' : 'km')
+  document.documentElement.lang = currentLang.value
 
   const translations = {
     km: {
@@ -104,12 +106,8 @@ export const useLangStore = defineStore('lang', () => {
 
   const setLang = (lang) => {
     currentLang.value = lang
-    localStorage.setItem('learncore_lang', lang)
-    if (lang === 'km') {
-      document.documentElement.lang = 'km'
-    } else {
-      document.documentElement.lang = 'en'
-    }
+    document.documentElement.lang = lang
+    try { localStorage.setItem('learncore_lang', lang) } catch { /* storage unavailable */ }
   }
 
   const toggleLang = () => {

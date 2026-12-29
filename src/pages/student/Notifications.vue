@@ -24,7 +24,7 @@
           <span class="min-w-0 flex-1">
             <span class="block font-semibold text-slate-900">{{ n.title }}</span>
             <span class="block text-sm text-slate-500">{{ n.body }}</span>
-            <span class="mt-1 block text-xs text-slate-400">{{ new Date(n.created_at).toLocaleString() }}</span>
+            <span class="mt-1 block text-xs text-slate-400">{{ dateTime(n.created_at) }}</span>
           </span>
           <span v-if="!n.read" class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" :aria-label="km ? 'មិនទាន់អាន' : 'Unread'"></span>
         </button>
@@ -35,6 +35,7 @@
 </template>
 
 <script setup>
+import { dateTime } from '@/utils/tr'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BellIcon, BellOffIcon, CheckCheckIcon, ReplyIcon, FlagIcon, AwardIcon, CalendarIcon, HelpCircleIcon } from 'lucide-vue-next'

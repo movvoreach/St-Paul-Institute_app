@@ -12,11 +12,11 @@
         <CourseCard :course="course" :show-progress="showProgress" @click="$emit('select', course.id)" />
       </div>
     </div>
-    <button v-show="canLeft" @click="scrollBy(-1)" type="button" aria-label="Scroll left"
+    <button v-show="canLeft" @click="scrollBy(-1)" type="button" :aria-label="tr('Scroll left', 'រំកិលទៅឆ្វេង')"
       class="absolute -left-3 top-[30%] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-slate-900 text-white shadow-lg transition-all hover:bg-slate-700 sm:flex">
       <ChevronLeftIcon class="h-5 w-5" />
     </button>
-    <button v-show="canRight" @click="scrollBy(1)" type="button" aria-label="Scroll right"
+    <button v-show="canRight" @click="scrollBy(1)" type="button" :aria-label="tr('Scroll right', 'រំកិលទៅស្តាំ')"
       class="absolute -right-3 top-[30%] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-slate-900 text-white shadow-lg transition-all hover:bg-slate-700 sm:flex">
       <ChevronRightIcon class="h-5 w-5" />
     </button>
@@ -24,6 +24,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-vue-next'
 import CourseCard from './CourseCard.vue'

@@ -116,6 +116,7 @@
           <Transition name="q" mode="out-in">
             <fieldset v-if="question" :key="question.id" class="space-y-3">
               <legend class="mb-4 text-lg font-semibold leading-snug text-slate-900">{{ question.question }}</legend>
+              <input v-if="question.kind === 'short'" v-model="answers[question.id]" :aria-label="t('ចម្លើយខ្លី', 'Short answer')" maxlength="500" class="w-full rounded-xl border p-3" @keydown.stop />
               <label v-for="(option, optionIndex) in question.options" :key="optionIndex"
                 class="group flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-colors focus-within:ring-2 focus-within:ring-brand-600/30"
                 :class="answers[question.id] === optionIndex ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-brand-600/40 hover:bg-slate-50'">
@@ -180,13 +181,13 @@ const startTimer = () => {
   clearInterval(tick)
   const minutes = quiz.value?.time_limit_minutes
   if (!minutes || !questions.value.length) { secondsLeft.value = null; return }
-  const endsAt = Date.now() + minutes * 60_000
+  const endsAt = Date.now() + (quiz.value.seconds_left ?? minutes * 60) * 1000
   secondsLeft.value = minutes * 60
   tick = setInterval(() => {
     secondsLeft.value = Math.max(0, Math.round((endsAt - Date.now()) / 1000))
     if (secondsLeft.value === 0) {
       clearInterval(tick)
-      if (!store.result) { toast.warning('Time is up ⏰', 'Your answers were submitted automatically.'); submit(true) }
+      if (!store.result) { toast.warning(t('អស់ម៉ោងហើយ ⏰', 'Time is up ⏰'), t('ចម្លើយរបស់អ្នកត្រូវបានបញ្ជូនដោយស្វ័យប្រវត្តិ។', 'Your answers were submitted automatically.')); submit(true) }
     }
   }, 1000)
 }
@@ -226,7 +227,12 @@ const retry = () => {
   stopTimer()
 }
 // The timer only starts once the student presses "Start quiz".
-const start = () => { started.value = true; startedAt = Date.now(); startTimer() }
+const start = async () => {
+  if (!await store.startQuiz(route.params.quizId)) return
+  started.value = true
+  startedAt = Date.now()
+  startTimer()
+}
 const restart = () => { retry(); start() }
 const load = async () => {
   stopTimer()

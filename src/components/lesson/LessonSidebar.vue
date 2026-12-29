@@ -1,35 +1,33 @@
 <template>
-  <nav ref="listRef" class="course-outline" :aria-label="km ? 'មាតិកាវគ្គសិក្សា' : 'Course content'">
+  <nav ref="listRef" class="course-outline" :aria-label="tr('Course content', 'មាតិកាវគ្គសិក្សា')">
     <section v-for="(chapter, c) in chapters" :key="chapter.key">
-      <button
-        type="button" class="section-link"
-        :aria-expanded="!!open[c]" :aria-controls="`module-${c}`"
-        @click="open[c] = !open[c]"
-      >
-        <ChevronRight aria-hidden="true" />
-        <span>{{ sectionTitle(chapter.title, c) }}</span>
+      <button type="button" class="module" :aria-expanded="!!open[c]" :aria-controls="`module-${c}`" @click="open[c] = !open[c]">
+        <span class="text">{{ sectionTitle(chapter.title, c) }}</span>
+        <span class="count">{{ chapter.lessons.filter(isDone).length }}/{{ chapter.lessons.length }}</span>
+        <ChevronDown class="chevron" aria-hidden="true" />
       </button>
       <ul v-show="open[c]" :id="`module-${c}`">
         <li v-for="(lesson, i) in chapter.lessons" :key="lesson.id">
-          <button
-            type="button" :data-lesson="lesson.id" :disabled="lesson.isLocked"
-            :aria-expanded="!!expanded[lesson.id]" :aria-controls="`lesson-${lesson.id}`"
-            @click="expanded[lesson.id] = !expanded[lesson.id]"
-          >
-            <LockKeyhole v-if="lesson.isLocked" :aria-label="km ? 'ជាប់សោ' : 'Locked'" />
-            <ChevronRight v-else aria-hidden="true" />
-            <span>{{ lessonTitle(lesson.title, i) }}</span>
-            <CheckIcon v-if="isDone(lesson)" class="done" :aria-label="km ? 'បានបញ្ចប់' : 'Completed'" />
+          <button type="button" class="lesson" :class="{ current: isCurrent(lesson) }" :data-lesson="lesson.id" :disabled="lesson.isLocked"
+            :aria-expanded="!!expanded[lesson.id]" :aria-controls="`lesson-${lesson.id}`" @click="expanded[lesson.id] = !expanded[lesson.id]">
+            <LockKeyhole v-if="lesson.isLocked" class="state" :aria-label="tr('Locked', 'ជាប់សោ')" />
+            <CircleCheck v-else-if="isDone(lesson)" class="state done" :aria-label="tr('Completed', 'បានបញ្ចប់')" />
+            <Circle v-else class="state" aria-hidden="true" />
+            <span class="text">{{ lessonTitle(lesson.title, i) }}</span>
+            <ChevronDown v-if="!lesson.isLocked" class="chevron" aria-hidden="true" />
           </button>
           <ul v-if="!lesson.isLocked" v-show="expanded[lesson.id]" :id="`lesson-${lesson.id}`">
-            <li v-for="(item, index) in contentItems(lesson)" :key="item.key">
-              <button type="button" class="content-link"
-                :aria-current="isCurrent(lesson) && activePart === item.key ? 'step' : undefined"
-                @click="$emit('select', lesson.id, item.key)">
-                <component :is="item.icon" :class="{ 'pdf-icon': item.pdf }" aria-hidden="true" />
-                <span class="item-number">{{ i + 1 }}.{{ index + 1 }}</span>
-                <span class="item-title" :title="item.label">{{ item.label }}</span>
-                <span v-if="item.duration" class="item-duration">{{ item.duration }}</span>
+            <li v-for="(step, index) in lessonSteps(lesson)" :key="step.key">
+              <button type="button" class="step" :title="`${step.kind}៖ ${step.title}`"
+                :aria-current="isCurrent(lesson) && activePart === step.key ? 'step' : undefined"
+                @click="$emit('select', lesson.id, step.key)">
+                <span class="number">{{ i + 1 }}.{{ index + 1 }}</span>
+                <component :is="step.icon" class="kind" :class="{ pdf: step.pdf }" aria-hidden="true" />
+                <span class="text">
+                  <span class="label">{{ step.kind }}<template v-if="step.duration"> · {{ step.duration }}</template></span>
+                  <span class="title">{{ step.title }}</span>
+                </span>
+                <CircleCheck v-if="stepDone(lesson, step)" class="state done" :aria-label="tr('Done', 'រួចរាល់')" />
               </button>
             </li>
           </ul>
@@ -41,9 +39,11 @@
 
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { FileText, Video, Paperclip, NotebookPen, ClipboardList, BookOpen, CheckIcon, ChevronRight, LockKeyhole } from 'lucide-vue-next'
-import { useLangStore } from '@/stores/lang'
-import { lessonResources } from '@/utils/lessonResources'
+import { ChevronDown, Circle, CircleCheck, LockKeyhole } from 'lucide-vue-next'
+import { tr } from '@/utils/tr'
+import { useAuthStore } from '@/stores/auth'
+import { groupByModule, lessonSteps, plainTitle } from '@/utils/lessonSteps'
+import { watchedPercent } from '@/utils/watchedVideos'
 
 const props = defineProps({
   activePart: { type: String, default: 'Overview' },
@@ -52,58 +52,25 @@ const props = defineProps({
   completedLessons: { type: Array, default: () => [] },
 })
 defineEmits(['select'])
-const km = computed(() => useLangStore().isKhmer)
+const auth = useAuthStore()
 
 const isCurrent = lesson => String(props.currentLessonId) === String(lesson.id)
 const isDone = lesson => props.completedLessons.includes(lesson.id)
-const hasCurrent = chapter => chapter.lessons.some(isCurrent)
-const expanded = reactive({})
+const stepDone = (lesson, step) => isDone(lesson) || (step.video && watchedPercent(auth.user?.id, lesson.id, step.video.id) >= 90)
 function sectionTitle(title, index) {
   const name = title.replace(/^(module|section|chapter|unit|part)\s*\d+\s*[:.\-]?\s*/i, '')
-  return [`${km.value ? 'ម៉ូឌុលទី' : 'Module '}${index + 1}`, name].filter(Boolean).join(': ')
+  return [`${tr('Module ', 'ម៉ូឌុលទី')}${index + 1}`, name].filter(Boolean).join(': ')
 }
 function lessonTitle(title, index) {
-  const name = title.replace(/^(?:lesson\s*\d+\s*[:.\-]?|\d+[.)])\s*/i, '')
-  return [`${km.value ? 'មេរៀនទី' : 'Lesson '}${index + 1}`, name].filter(Boolean).join(': ')
+  const name = plainTitle(title)
+  return [`${tr('Lesson ', 'មេរៀនទី')}${index + 1}`, name].filter(Boolean).join(': ')
 }
-function contentItems(lesson) {
-  const items = []
-  const title = lesson.title.trim()
-  const minutes = Number(lesson.duration_minutes)
-  const duration = minutes > 0 ? ` · ${minutes} ${km.value ? 'នាទី' : 'min'}` : ''
-  if (!['file', 'url'].includes(lesson.content_type) && (lesson.videoUrl || lesson.video_url)) {
-    items.push({ key: 'Video', label: (km.value ? 'មើលវីដេអូ៖ ' : 'Watch: ') + title, duration, icon: Video })
-  }
-  if (['quiz', 'assignment'].includes(lesson.content_type)) {
-    const quiz = lesson.content_type === 'quiz'
-    items.push({ key: 'Work', label: quiz ? (km.value ? 'តេស្ត' : 'Quiz') : (km.value ? 'កិច្ចការ' : 'Assignment'), icon: ClipboardList })
-  }
-  if (lesson.summary?.trim() || lesson.content?.trim() || lesson.body?.trim()) {
-    items.push({ key: 'Overview', label: (km.value ? 'អានមេរៀន៖ ' : 'Read: ') + title, icon: BookOpen })
-  }
-  const resources = lessonResources(lesson)
-  if (resources.length) {
-    const pdf = resources.some(file => file.isPdf)
-    const label = pdf && resources.length === 1 ? 'PDF' : (km.value ? 'ឯកសារ' : 'Resources')
-    items.push({ key: 'Resources', label: label + ': ' + title, pdf, icon: pdf ? FileText : Paperclip })
-  }
-  items.push({ key: 'Notes', label: (km.value ? 'កំណត់ចំណាំរបស់ខ្ញុំ៖ ' : 'My notes: ') + title, icon: NotebookPen })
-  return items
-}
-const chapters = computed(() => {
-  const groups = new Map()
-  for (const lesson of props.lessons) {
-    const title = lesson.module_title || lesson.moduleTitle || ''
-    const key = lesson.course_module_id ?? lesson.module_number ?? title
-    if (!groups.has(key)) groups.set(key, { key, title, lessons: [] })
-    groups.get(key).lessons.push(lesson)
-  }
-  return [...groups.values()]
-})
+const chapters = computed(() => groupByModule(props.lessons))
+const expanded = reactive({})
 const open = reactive({})
 const listRef = ref(null)
 watch(() => [props.currentLessonId, chapters.value.length], async () => {
-  const index = chapters.value.findIndex(hasCurrent)
+  const index = chapters.value.findIndex(chapter => chapter.lessons.some(isCurrent))
   if (index >= 0) {
     open[index] = true
     expanded[props.currentLessonId] = true
@@ -122,44 +89,33 @@ watch(() => [props.currentLessonId, chapters.value.length], async () => {
 
 <style scoped>
 .course-outline {
-  flex: none;
-  max-height: 55vh;
-  overflow-y: auto;
-  padding: 10px 16px;
-  background: #f6f6f6;
-  border: 1px solid #dedede;
-  border-radius: 6px;
-  color: #006da4;
-  font-size: 15px;
-  line-height: 1.55;
+  --line: #e2e8f0; --soft: #f1f5f9; --ink: #0f172a; --muted: #526274; --accent: #0568a0; --on: #e6f2f9; --ok: #0f7a55;
+  flex: none; max-height: 70vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px;
+  background: #fff; color: var(--ink); font-size: 14px; line-height: 1.5;
 }
-ul { margin: 0; padding: 0 0 4px 12px; list-style: none; }
-button {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
-  gap: 8px;
-  padding: 5px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-button span { min-width: 0; overflow-wrap: anywhere; }
-.content-link { font-size: 14px; padding-left: 12px; }
-.item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-duration { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.content-link .item-number { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
-.section-link { font-weight: 700; gap: 6px; }
-button[aria-current] { font-weight: 600; }
-svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: #858d93; }
-[aria-expanded="true"] svg:first-child { transform: rotate(90deg); }
-[aria-current] svg { color: inherit; }
-button svg.done { color: #107451; }
-button svg.pdf-icon { color: #be2735; }
-button:disabled { color: #637289; cursor: not-allowed; }
-button:hover:not(:disabled) span { text-decoration: underline; }
-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.dark .course-outline { --line: #23324d; --soft: #16223a; --ink: #e2e8f0; --muted: #a3b1c9; --accent: #7cc4f0; --on: #143049; --ok: #6ee7b7; background: #111b2e; color: var(--ink); }
+section + section { border-top: 1px solid var(--line); }
+ul { margin: 0; padding: 0; list-style: none; }
+button { display: flex; align-items: center; width: 100%; gap: 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.module { padding: 13px 16px; background: var(--soft); font-weight: 700; }
+.count { color: var(--muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lesson { padding: 11px 16px; border-top: 1px solid var(--line); font-weight: 600; }
+.lesson.current { color: var(--accent); }
+.step { min-height: 48px; padding: 7px 14px 7px 40px; border-left: 4px solid transparent; }
+.step[aria-current] { border-left-color: var(--accent); background: var(--on); }
+.number { flex: none; min-width: 26px; color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.label { display: block; color: var(--muted); font-size: 12px; }
+.title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step[aria-current] :is(.title, .number) { color: var(--accent); font-weight: 700; }
+svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.step[aria-current] .kind { color: var(--accent); }
+svg.done { color: var(--ok); }
+svg.pdf { color: #be2735; }
+.dark svg.pdf { color: #fda4af; }
+.chevron { width: 16px; height: 16px; transition: transform .15s; }
+[aria-expanded="true"] > .chevron { transform: rotate(180deg); }
+button:disabled { color: var(--muted); cursor: not-allowed; }
+button:hover:not(:disabled):not([aria-current]) { background: var(--soft); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 </style>

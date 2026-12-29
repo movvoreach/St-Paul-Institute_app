@@ -27,7 +27,7 @@
               <span v-if="enrolled" class="rounded-lg bg-emerald-500/30 px-2.5 py-1 text-emerald-100">✓ {{ km ? 'បានចុះឈ្មោះ' : 'Enrolled' }}</span>
             </div>
             <h1 class="mt-4 text-2xl font-extrabold leading-tight sm:text-4xl">{{ course.title }}</h1>
-            <p class="mt-3 max-w-2xl text-sm leading-7 text-sky-100">{{ course.description || 'Explore the lessons in this course.' }}</p>
+            <p class="mt-3 max-w-2xl text-sm leading-7 text-sky-100">{{ course.description || tr('Explore the lessons in this course.', 'ស្វែងយល់មេរៀនក្នុងវគ្គនេះ។') }}</p>
             <div class="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-sky-50">
               <span class="inline-flex items-center gap-2"><BookOpenIcon class="h-4 w-4" /> {{ lessons.length }} {{ km ? 'មេរៀន' : 'lessons' }}</span>
               <span class="inline-flex items-center gap-2"><LayersIcon class="h-4 w-4" /> {{ modules.length }} {{ km ? 'ជំពូក' : 'chapters' }}</span>
@@ -66,7 +66,7 @@
                       </span>
                       <span class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium group-hover:text-brand-600">{{ lesson.title }}</span>
-                        <span class="text-xs capitalize text-slate-400">{{ lesson.content_type }}</span>
+                        <span class="text-xs text-slate-400">{{ lessonTypeLabel(lesson.content_type) }}</span>
                       </span>
                       <span class="shrink-0 text-xs text-slate-500">{{ lesson.duration }}</span>
                       <ChevronRightIcon class="h-4 w-4 shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-brand-600" />
@@ -111,6 +111,7 @@
 </template>
 
 <script setup>
+import { tr } from '@/utils/tr'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeftIcon, BookOpenIcon, ClockIcon, LayersIcon, UserIcon, ChevronDownIcon, ChevronRightIcon, CheckIcon, PlayIcon, VideoIcon, FileTextIcon, ClipboardCheckIcon, AwardIcon, HelpCircleIcon, PaperclipIcon } from 'lucide-vue-next'
@@ -123,6 +124,7 @@ import { getEnrollments, enroll } from '@/services/enrollments'
 import { getCourseProgress } from '@/services/progress'
 import { formatDuration, formatCurrency } from '@/utils/format'
 import { apiMessage } from '@/utils/errors'
+import { lessonTypeLabel } from '@/utils/lessonTypes'
 import AppButton from '@/components/common/AppButton.vue'
 import ProgressRing from '@/components/common/ProgressRing.vue'
 
@@ -137,11 +139,11 @@ const loading = ref(true), isEnrolling = ref(false), error = ref(''), actionErro
 const course = ref(null), lessons = ref([]), enrolled = ref(null), completedIds = ref([])
 const open = reactive({})
 
-const categoryName = computed(() => typeof course.value?.category === 'object' ? course.value.category?.category_name || course.value.category?.name : course.value?.category || 'Course')
+const categoryName = computed(() => typeof course.value?.category === 'object' ? course.value.category?.category_name || course.value.category?.name : course.value?.category || tr('Course', 'វគ្គសិក្សា'))
 const modules = computed(() => {
   const groups = []
   for (const lesson of lessons.value) {
-    const title = lesson.module_title || lesson.moduleTitle || 'Lessons'
+    const title = lesson.module_title || lesson.moduleTitle || tr('Lessons', 'មេរៀន')
     let group = groups.find(g => g.title === title)
     if (!group) groups.push(group = { title, lessons: [], done: 0 })
     group.lessons.push(lesson)
@@ -177,7 +179,7 @@ const load = async () => {
         if (nextModule > 0) open[nextModule] = true
       }
     }
-  } catch (err) { error.value = apiMessage(err, 'Unable to load this course.') }
+  } catch (err) { error.value = apiMessage(err, tr('Unable to load this course.', 'មិនអាចផ្ទុកវគ្គសិក្សានេះបានទេ។')) }
   finally { loading.value = false }
 }
 
@@ -192,7 +194,7 @@ const openLesson = async lesson => {
     }
     await router.push(`/student/learning/${course.value.id}/${lesson.id}`)
   } catch (err) {
-    actionError.value = apiMessage(err, 'Enrollment failed. Please try again.')
+    actionError.value = apiMessage(err, tr('Enrollment failed. Please try again.', 'ចុះឈ្មោះមិនបាន។ សូមព្យាយាមម្តងទៀត។'))
     toast.error(km.value ? 'មិនអាចចុះឈ្មោះ' : 'Could not enroll', actionError.value)
   } finally { isEnrolling.value = false }
 }

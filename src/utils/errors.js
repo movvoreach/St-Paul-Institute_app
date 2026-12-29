@@ -1,9 +1,10 @@
+import { tr } from '@/utils/tr'
 // Turns an axios error from the Laravel API into readable text.
-export const apiMessage = (error, fallback = 'Something went wrong. Please try again.') => {
-  if (!error?.response) return 'Cannot reach the server. Check that the backend is running (php artisan serve).'
+export const apiMessage = (error, fallback = tr('Something went wrong. Please try again.', 'មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។')) => {
+  if (!error?.response) return tr('Cannot reach the server. Check that the backend is running (php artisan serve).', 'មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ។ សូមពិនិត្យថា backend កំពុងដំណើរការ (php artisan serve)។')
   const data = error.response.data || {}
   const fields = Object.values(data.errors || {}).flat()
-  if (error.response.status === 429) return 'Too many attempts. Please wait a minute and try again.'
+  if (error.response.status === 429) return tr('Too many attempts. Please wait a minute and try again.', 'ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំមួយនាទី រួចសាកម្តងទៀត។')
   return fields.length ? fields.join(' ') : data.message || fallback
 }
 

@@ -1,62 +1,64 @@
 <template>
-  <div class="w-full">
+  <div class="login-form-wrap">
     <div class="auth-heading">
-      <h1>កំណត់ពាក្យសម្ងាត់ថ្មី (Set new password)</h1>
-      <p>Your new password must be different from previously used passwords.</p>
+      <h1>{{ tr('Set a new password', 'កំណត់ពាក្យសម្ងាត់ថ្មី') }}</h1>
+      <p>{{ tr('Your new password must be different from the ones you used before.', 'ពាក្យសម្ងាត់ថ្មីត្រូវខុសពីពាក្យសម្ងាត់ដែលធ្លាប់ប្រើ។') }}</p>
     </div>
 
-    <AppAlert v-if="!token" type="error" title="This page needs the link from your reset email." class="mb-6" />
-    <form @submit.prevent="handleSubmit" class="space-y-6">
-      <AppInput
-        id="reset-email"
-        label="Email"
-        v-model="form.email"
-        type="email"
-        :error="errors.email"
-        required
-      />
-      <AppInput
-        id="password"
-        label="Password"
-        v-model="form.password"
-        type="password"
-        placeholder="••••••••"
-        :error="errors.password"
-        required
-      />
-      
-      <AppInput
-        id="password_confirmation"
-        label="Confirm Password"
-        v-model="form.password_confirmation"
-        type="password"
-        placeholder="••••••••"
-        :error="errors.password_confirmation"
-        required
-      />
+    <AppAlert v-if="!token" type="error" :title="tr('This page needs the link from your reset email.', 'ទំព័រនេះត្រូវបើកតាមតំណក្នុងអ៊ីមែលកំណត់ពាក្យសម្ងាត់។')" class="mb-6" />
+    <form @submit.prevent="handleSubmit" class="login-form" novalidate>
+      <div>
+        <label class="login-label" for="reset-email">{{ tr('Email', 'អ៊ីមែល') }}</label>
+        <div class="login-field" :class="{ 'has-error': errors.email }">
+          <input id="reset-email" v-model="form.email" type="email" autocomplete="email" required
+            :aria-invalid="!!errors.email" :aria-describedby="errors.email ? 'reset-email-error' : undefined" />
+        </div>
+        <p v-if="errors.email" id="reset-email-error" class="login-field-error">{{ tr(errors.email) }}</p>
+      </div>
+      <div>
+        <label class="login-label" for="password">{{ tr('New password', 'ពាក្យសម្ងាត់ថ្មី') }}</label>
+        <div class="login-field" :class="{ 'has-error': errors.password }">
+          <input id="password" v-model="form.password" :type="show ? 'text' : 'password'" autocomplete="new-password" required
+            :aria-invalid="!!errors.password" :aria-describedby="errors.password ? 'password-error' : undefined" />
+          <button type="button" class="login-field-toggle" @click="show = !show" :aria-label="show ? tr('Hide passwords', 'លាក់ពាក្យសម្ងាត់') : tr('Show passwords', 'បង្ហាញពាក្យសម្ងាត់')" :aria-pressed="show">
+            <EyeOff v-if="show" class="h-4.5 w-4.5" aria-hidden="true" />
+            <Eye v-else class="h-4.5 w-4.5" aria-hidden="true" />
+          </button>
+        </div>
+        <p v-if="errors.password" id="password-error" class="login-field-error">{{ tr(errors.password) }}</p>
+      </div>
+      <div>
+        <label class="login-label" for="password_confirmation">{{ tr('Confirm password', 'បញ្ជាក់ពាក្យសម្ងាត់') }}</label>
+        <div class="login-field" :class="{ 'has-error': errors.password_confirmation }">
+          <input id="password_confirmation" v-model="form.password_confirmation" :type="show ? 'text' : 'password'" autocomplete="new-password" required
+            :aria-invalid="!!errors.password_confirmation" :aria-describedby="errors.password_confirmation ? 'password_confirmation-error' : undefined" />
+        </div>
+        <p v-if="errors.password_confirmation" id="password_confirmation-error" class="login-field-error">{{ tr(errors.password_confirmation) }}</p>
+      </div>
 
-      <AppAlert v-if="apiError" type="error" :title="apiError" class="mb-6" />
-      <AppAlert v-if="successMsg" type="success" :title="successMsg" class="mb-6" />
+      <AppAlert v-if="apiError" type="error" :title="apiError" />
+      <AppAlert v-if="successMsg" type="success" :title="tr(successMsg)" />
 
-      <AppButton
-        type="submit"
-        fullWidth
-        :loading="isLoading"
-        :disabled="!token || !!successMsg"
-      >
-        Reset Password
-      </AppButton>
+      <button class="login-submit" type="submit" :disabled="isLoading || !token || !!successMsg">
+        <span v-if="isLoading" class="login-spinner" aria-hidden="true"></span>
+        <span>{{ isLoading ? tr('Saving…', 'កំពុងរក្សាទុក…') : tr('Reset password', 'កំណត់ពាក្យសម្ងាត់ថ្មី') }}</span>
+      </button>
     </form>
+
+    <router-link to="/login" class="login-forgot">
+      <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+      {{ tr('Back to sign in', 'ត្រឡប់ទៅទំព័រចូល') }}
+    </router-link>
   </div>
 </template>
 
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ArrowLeft, Eye, EyeOff } from 'lucide-vue-next'
 import { resetPassword } from '@/services/auth'
 import { apiMessage, fieldErrors } from '@/utils/errors'
-import AppInput from '@/components/common/AppInput.vue'
-import AppButton from '@/components/common/AppButton.vue'
+import { tr } from '@/utils/tr'
 import AppAlert from '@/components/common/AppAlert.vue'
 
 const router = useRouter()
@@ -78,6 +80,7 @@ const errors = reactive({
 const apiError = ref('')
 const successMsg = ref('')
 const isLoading = ref(false)
+const show = ref(false)
 
 const validate = () => {
   let isValid = true
@@ -86,20 +89,20 @@ const validate = () => {
   errors.password_confirmation = ''
 
   if (!form.email) {
-    errors.email = 'Email is required'
+    errors.email = ['Please enter your email.', 'សូមបញ្ចូលអ៊ីមែល។']
     isValid = false
   }
 
   if (!form.password) {
-    errors.password = 'Password is required'
+    errors.password = ['Please enter your password.', 'សូមបញ្ចូលពាក្យសម្ងាត់។']
     isValid = false
   } else if (form.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters'
+    errors.password = ['Use at least 8 characters.', 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួ។']
     isValid = false
   }
 
   if (form.password !== form.password_confirmation) {
-    errors.password_confirmation = 'Passwords do not match'
+    errors.password_confirmation = ['Passwords do not match.', 'ពាក្យសម្ងាត់មិនដូចគ្នា។']
     isValid = false
   }
 
@@ -107,15 +110,15 @@ const validate = () => {
 }
 
 const handleSubmit = async () => {
-  if (!validate()) return
+  if (isLoading.value || !validate()) return
 
   isLoading.value = true
   apiError.value = ''
   successMsg.value = ''
 
   try {
-    const res = await resetPassword({ token, ...form })
-    successMsg.value = res.data.message || 'Password reset successful!'
+    await resetPassword({ token, ...form })
+    successMsg.value = ['Your password has been reset. You can sign in now.', 'បានកំណត់ពាក្យសម្ងាត់ថ្មី។ អ្នកអាចចូលបានហើយ។']
     setTimeout(() => {
       router.push('/login')
     }, 2000)

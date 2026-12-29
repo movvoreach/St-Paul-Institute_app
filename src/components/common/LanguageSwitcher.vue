@@ -1,94 +1,68 @@
 <template>
-  <div class="relative" ref="dropdownRef">
-    <!-- Dropdown Trigger Button -->
-    <button
-      type="button"
-      @click="isOpen = !isOpen"
-      class="flex h-10 items-center gap-2 rounded-full px-3 text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-600 cursor-pointer select-none" :class="{ 'bg-slate-100': isOpen }"
-    >
-      <!-- Circular Flag Badge -->
-      <div class="w-6 h-6 rounded-full bg-brand-50 flex items-center justify-center text-[10px] font-bold text-brand-700 overflow-hidden">
-        <span>{{ currentLangObj.flag }}</span>
-      </div>
-      <span class="text-sm font-bold">
-        {{ currentLangObj.label }}
-      </span>
-      <ChevronDownIcon 
-        class="w-4 h-4 text-slate-400 transition-transform duration-200" 
-        :class="{ 'rotate-180': isOpen }" 
-      />
+  <!-- Khmer / English dropdown, same look as the one in the admin. -->
+  <div ref="root" class="lang-switch" :class="{ 'is-compact': compact }" @keydown.esc="close">
+    <button ref="trigger" type="button" class="lang-trigger" :aria-expanded="isOpen" :aria-label="`ភាសា / Language: ${current.label}`" @click="isOpen = !isOpen">
+      <img :src="current.flag" alt="" /><span class="lang-name">{{ current.label }}</span><span class="lang-caret" aria-hidden="true"></span>
     </button>
-
-    <!-- Dropdown Menu Panel -->
-    <Transition
-      enter-active-class="transition duration-150 ease-out"
-      enter-from-class="transform scale-95 opacity-0 -translate-y-2"
-      enter-to-class="transform scale-100 opacity-100 translate-y-0"
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="transform scale-100 opacity-100 translate-y-0"
-      leave-to-class="transform scale-95 opacity-0 -translate-y-2"
-    >
-      <div
-        v-show="isOpen"
-        class="absolute right-0 mt-2 w-36 rounded-xl bg-white border border-slate-200 shadow-xl p-1 z-50 overflow-hidden"
-      >
-        <button
-          v-for="lang in languages"
-          :key="lang.code"
-          type="button"
-          @click="selectLang(lang.code)"
-          class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-          :class="langStore.currentLang === lang.code 
-            ? 'bg-brand-50 text-brand-700 font-bold' 
-            : 'text-slate-700 hover:bg-slate-100'"
-        >
-          <div class="flex items-center gap-2">
-            <div class="w-6 h-6 rounded-full bg-brand-50 flex items-center justify-center text-[10px] font-bold text-brand-700 overflow-hidden">
-              <span>{{ lang.flag }}</span>
-            </div>
-            <span>{{ lang.label }}</span>
-          </div>
-          <CheckIcon v-if="langStore.currentLang === lang.code" class="w-3.5 h-3.5 text-[#0568a0]" />
-        </button>
-      </div>
-    </Transition>
+    <div v-if="isOpen" class="lang-menu">
+      <button v-for="lang in languages" :key="lang.code" type="button" :lang="lang.code"
+        :class="{ 'is-active': lang.code === current.code }" :aria-current="lang.code === current.code ? 'true' : undefined" @click="select(lang.code)">
+        <img :src="lang.flag" alt="" /><span>{{ lang.label }}</span><span v-if="lang.code === current.code" class="lang-tick" aria-hidden="true">✓</span>
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useLangStore } from '@/stores/lang'
-import { ChevronDownIcon, CheckIcon } from 'lucide-vue-next'
 
-const langStore = useLangStore()
-const isOpen = ref(false)
-const dropdownRef = ref(null)
+// compact: phones show only the flag (for the crowded top bar).
+defineProps({ compact: { type: Boolean, default: false } })
 
 const languages = [
-  { code: 'km', label: 'ខ្មែរ', flag: '🇰🇭', title: 'ភាសាខ្មែរ' },
-  { code: 'en', label: 'EN', flag: '🇬🇧', title: 'English' }
+  { code: 'km', label: 'ខ្មែរ', flag: '/images/flags/km.png' },
+  { code: 'en', label: 'English', flag: '/images/flags/en.png' },
 ]
+const langStore = useLangStore()
+const isOpen = ref(false)
+const root = ref(null)
+const trigger = ref(null)
+const current = computed(() => languages.find(l => l.code === langStore.currentLang) || languages[0])
 
-const currentLangObj = computed(() => {
-  return languages.find(l => l.code === langStore.currentLang) || languages[0]
-})
-
-const selectLang = (code) => {
-  langStore.setLang(code)
+const close = () => {
+  if (!isOpen.value) return
   isOpen.value = false
+  trigger.value?.focus()
 }
+const select = code => { langStore.setLang(code); close() }
 
-const handleClickOutside = (event) => {
-  if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
-    isOpen.value = false
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
+const onOutside = event => { if (!root.value?.contains(event.target)) isOpen.value = false }
+onMounted(() => document.addEventListener('click', onOutside))
+onUnmounted(() => document.removeEventListener('click', onOutside))
 </script>
+
+<style scoped>
+.lang-switch { position: relative; display: inline-block; text-align: left; }
+.lang-trigger { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 10px; border: 1px solid #dbe3ea; border-radius: 8px; background: #fff; color: #374151; font-size: 14px; cursor: pointer; user-select: none; }
+.lang-trigger:hover, .lang-trigger[aria-expanded="true"] { background: #f4f7fa; }
+.lang-switch button:focus-visible { outline: 2px solid #0568a0; outline-offset: 1px; }
+.lang-switch img { width: 24px; height: 16px; flex: 0 0 24px; max-width: none; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .12); }
+.lang-caret { margin-top: 4px; border: 4px solid transparent; border-top-color: #9ca3af; }
+.lang-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 160px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; box-shadow: 0 10px 25px rgba(15, 23, 42, .12); }
+.lang-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border-radius: 7px; color: #374151; font-size: 14px; text-align: left; cursor: pointer; }
+.lang-menu button:hover { background: #f4f7fa; }
+.lang-menu button.is-active { background: #eef7fc; color: #045280; font-weight: 600; }
+.lang-tick { margin-left: auto; }
+
+@media (max-width: 639.98px) {
+  .is-compact .lang-name, .is-compact .lang-caret { display: none; }
+  .is-compact .lang-trigger { padding: 4px 8px; }
+}
+
+/* Dark mode exists only inside the student portal. */
+:global(.dark .portal .lang-trigger), :global(.dark .portal .lang-menu) { border-color: #2a3a57; background: #111b2e; color: #cbd5e1; }
+:global(.dark .portal .lang-menu button) { color: #cbd5e1; }
+:global(.dark .portal .lang-trigger:hover), :global(.dark .portal .lang-trigger[aria-expanded="true"]), :global(.dark .portal .lang-menu button:hover) { background: #1a2944; }
+:global(.dark .portal .lang-menu button.is-active) { background: rgba(21, 132, 196, .2); color: #5cb8ea; }
+</style>

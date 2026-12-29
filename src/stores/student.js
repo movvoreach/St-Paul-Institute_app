@@ -1,3 +1,4 @@
+import { tr } from '@/utils/tr'
 import { defineStore } from 'pinia'
 import { apiMessage } from '@/utils/errors'
 import { getEnrollments } from '@/services/enrollments'
@@ -19,7 +20,7 @@ export const useStudentStore = defineStore('student', {
         this.courses = response.data.data || []
       } catch (error) {
         this.courses = []
-        this.error = apiMessage(error, 'Unable to load your courses. Check the backend connection and try again.')
+        this.error = apiMessage(error, tr('Unable to load your courses. Check the backend connection and try again.', 'មិនអាចផ្ទុកវគ្គសិក្សារបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត។'))
       } finally {
         this.isLoading = false
       }
